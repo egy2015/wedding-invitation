@@ -4,9 +4,11 @@
 
 | Agen | Branch | Tugas | File yang disentuh |
 |---|---|---|---|
-| — | — | Persiapan subdomain selesai; aktivasi menunggu DNS/HTTPS dan callback Supabase | — |
+| codex | `codex/vps-deployment` | Menyiapkan container Next.js dan virtual host VPS; aktivasi menunggu env produksi dan callback Supabase | `next.config.ts`, `compose.vps.yml`, `deploy/`, `.dockerignore`, `.env.example`, `README.md`, `docs/deploy-riburupa.md`, `docs/ai-collab/` |
 
 ## Handoff terakhir
+
+- **2026-11-07, codex**: `codex/vps-deployment`: VPS `www` diperiksa; DNS Cloudflare subdomain sudah sampai VPS. Sertifikat Let's Encrypt khusus subdomain terbit, virtual host Nginx dipasang, 526 teratasi (sementara 502 karena upstream belum diaktifkan). Compose + Dockerfile Next.js standalone Node 22 disiapkan tanpa migrasi data; build image, typecheck, 28 tes, Compose config dan smoke `/login`/root dengan env tiruan lulus. Situs utama tetap 200. Pemilik mengonfirmasi callback Supabase baru sudah ditambahkan. Aktivasi menunggu `.env.production.local` privat Turso/Supabase/admin di VPS, lalu build/launch dan smoke produksi. Lihat `notes/2026-11-07-codex-vps-deployment.md`.
 
 - **2026-11-06, codex**: `codex/riburupa-subdomain`: target pilihan pemilik `invitation.riburupa.com` sudah ditambahkan ke proyek Vercel. DNS Cloudflare masih kosong; CNAME yang diminta `invitation` → `63d20240d6610afa.vercel-dns-017.com`, DNS only. SITE_URL Production dipatok ke domain Vercel lama selama persiapan. Validasi origin/trailing slash diperketat, panduan aktivasi/rollback di `docs/deploy-riburupa.md`. Typecheck, 28 tes, build lokal/custom-origin, serta smoke metadata/callback/404 lulus. DNS/HTTPS dan login hosted belum aktif/teruji pada subdomain baru; lihat `notes/2026-11-06-codex-riburupa-subdomain.md`.
 

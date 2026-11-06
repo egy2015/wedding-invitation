@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: process.env.DEPLOY_TARGET === "vps" ? "standalone" : undefined,
   // Private runtime data must never be copied into a deployment artifact.
   outputFileTracingExcludes: {
     "/*": ["./data/**/*", "./.env*", "./**/*.sqlite", "./**/*.sqlite-*", "./**/*.sqlite3", "./**/*.sqlite3-*", "./**/*.db", "./**/*.db-*"],

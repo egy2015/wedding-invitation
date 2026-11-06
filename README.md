@@ -1,6 +1,6 @@
 # Wedding Invitation Platform
 
-Next.js App Router + SQLite/libSQL (Drizzle) + Supabase Auth/Storage. Development memakai file SQLite privat; deployment Vercel memakai Turso (SQLite remote). Modular monolith dengan pemisahan per domain di `src/features`.
+Next.js App Router + SQLite/libSQL (Drizzle) + Supabase Auth/Storage. Development memakai file SQLite privat; produksi memakai Turso (SQLite remote) pada Vercel lama dan target VPS. Modular monolith dengan pemisahan per domain di `src/features`.
 
 ## Setup
 
@@ -51,7 +51,7 @@ Halaman yang sudah di-cache perlu diterbitkan ulang lewat dashboard pemilik sete
 
 ### Deployment dan backup
 
-Target custom domain: **invitation.riburupa.com**. Domain sudah didaftarkan di Vercel; aktivasi menunggu DNS Cloudflare, HTTPS dan konfigurasi callback Supabase. Lihat [panduan domain RibuRupa](docs/deploy-riburupa.md) untuk record DNS, urutan aktivasi, pengujian dan rollback. Origin aktif tetap diatur melalui `SITE_URL`.
+Target produksi baru: **invitation.riburupa.com** di VPS. Cloudflare sudah menuju VPS dan sertifikat origin serta virtual host Nginx sudah siap; container aplikasi menunggu env privat Turso/Supabase. Callback Auth baru sudah ditambahkan oleh pemilik, tetapi login belum diuji. Lihat [panduan deployment RibuRupa](docs/deploy-riburupa.md) untuk aktivasi, pengujian dan rollback. Vercel lama tetap aktif selama perpindahan; origin aplikasi diatur melalui `SITE_URL`.
 
 GitHub: `https://github.com/this-egy2015/wedding-invitation`; push SSH ke `main` sudah berhasil. Untuk aplikasi penuh di Vercel, isi `TURSO_DATABASE_URL` dan `TURSO_AUTH_TOKEN` serta Supabase hosted dan `SITE_URL`. Runtime menolak fallback file lokal di Vercel. Lihat [alur remote](readme-howto.md#aplikasi-penuh-di-vercel). [Vercel tidak menyediakan persistensi file SQLite lokal](https://vercel.com/kb/guide/is-sqlite-supported-in-vercel). `.vercelignore` mengecualikan environment privat, DB/backup, dan konfigurasi editor saat upload source.
 

@@ -1,0 +1,35 @@
+services:
+  invitation:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+      secrets:
+        - production_env
+    container_name: wedding_invitation_app
+    restart: unless-stopped
+    mem_limit: 512m
+    memswap_limit: 1024m
+    env_file:
+      - ${WEDDING_ENV_FILE:-.env.production.local}
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+    expose:
+      - "3000"
+    networks:
+      - vps_global_net
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+secrets:
+  production_env:
+    file: ${WEDDING_ENV_FILE:-.env.production.local}
+
+networks:
+  vps_global_net:
+    external: true

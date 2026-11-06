@@ -1,5 +1,11 @@
 # Keputusan
 
+## 016. VPS untuk subdomain undangan (2026-11-07, codex)
+
+**Konteks**: Pemilik meminta deployment VPS. Host `www` sudah memakai Nginx dan jaringan Docker bersama untuk situs RibuRupa; Node host v18, sedangkan aplikasi memerlukan Node >=22.18. DNS `invitation` sudah melewati Cloudflare. Sertifikat origin belum memuat subdomain sehingga Cloudflare memberi 526.
+**Keputusan**: Jalankan undangan sebagai container Node 22 terpisah pada `vps_global_net`, dengan Nginx yang sudah ada hanya merutekan host `invitation.riburupa.com`. Build Next.js memakai standalone output khusus target VPS. Sertifikat Let's Encrypt terpisah memakai webroot dan alur pembaruan Certbot yang sudah ada. Turso dan Supabase produksi tetap digunakan melalui env privat pada VPS; tidak ada migrasi database atau Storage. Aktifkan `SITE_URL` dan callback Supabase setelah jalur HTTPS siap.
+**Konsekuensi**: DNS subdomain harus mengarah ke VPS melalui Cloudflare, bukan CNAME Vercel lama. Vercel tetap menjadi fallback selama perpindahan; situs apex/www tidak berubah. Container perlu dibangun ulang saat kode atau env build berubah; secret tidak ikut image atau Git.
+
 ## 015. Subdomain invitation.riburupa.com (2026-11-06, codex)
 
 **Konteks**: Pemilik meminta repo disiapkan sebagai subdomain RibuRupa dan memilih `invitation.riburupa.com`.

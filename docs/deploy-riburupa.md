@@ -1,72 +1,69 @@
-# Menyiapkan invitation.riburupa.com
+# Deployment undangan di VPS RibuRupa
 
-Target aplikasi: **https://invitation.riburupa.com**. Proyek Vercel: `acme-d-luh-vi/wedding-invitation`. Undangan tetap di `/<slug>`, misalnya `/gaby-afdhal`; `/` dan `/home` tetap 404 sesuai keputusan pemilik. Admin/petugas masuk lewat `/login` dan menuju pengelolaan tamu.
+Target: **https://invitation.riburupa.com**. Undangan publik berada di `/<slug>` (misalnya `/gaby-afdhal`); `/` dan `/home` sengaja 404. Login berada di `/login`.
 
-## Status persiapan — 6 November 2026
+## Status 7 November 2026
 
-- Domain sudah ditambahkan ke proyek Vercel dan kepemilikannya terverifikasi.
-- DNS `riburupa.com` berada di Cloudflare (`devin.ns.cloudflare.com`, `zoe.ns.cloudflare.com`). Subdomain belum memiliki record; Vercel masih melaporkan `invalid_configuration`.
-- `SITE_URL` Production sengaja disetel eksplisit ke `https://wedding-invitation-lovat-theta.vercel.app` selama persiapan. Dengan demikian penambahan domain tidak mengubah origin aplikasi melalui fallback domain sistem Vercel sebelum DNS/Auth siap.
-- Kode menerima origin custom melalui `SITE_URL`, menormalisasi trailing slash dan menolak path/query/fragment/kredensial. Link tamu, login petugas, callback dan metadata mengikuti nilai ini. Tidak perlu basePath atau prefix `/invitation`.
+- VPS `www` sudah menjalankan Nginx Docker bersama di port 80/443. Situs `riburupa.com`/`www` dan subdomain lain memiliki virtual host terpisah.
+- DNS `invitation.riburupa.com` sudah melewati Cloudflare menuju VPS: tantangan HTTP-01 Certbot berhasil. Sertifikat origin Let's Encrypt khusus subdomain berlaku hingga 4 Februari 2027 dan dicakup oleh cron pembaruan harian `/root/scripts/renew-ssl.sh`.
+- Virtual host khusus `invitation.riburupa.com` sudah dipasang di `/root/vps-infra/nginx/conf.d/invitation.conf`; `nginx -t` dan reload lulus. HTTPS Cloudflare ke origin kini tidak lagi 526. Selama container aplikasi belum aktif, responsnya 502.
+- Container aplikasi belum diaktifkan karena env produksi Turso/Supabase belum tersedia di VPS. Pemilik sudah menambahkan callback subdomain ke Supabase; login di domain baru belum diverifikasi. Vercel lama masih melayani aplikasi produksi.
 
-## 1. Tambahkan DNS Cloudflare
+## Topologi
 
-Di zona **riburupa.com → DNS → Records**, tambahkan record host `invitation` berikut:
+`Cloudflare → global_nginx (sertifikat origin) → wedding_invitation_app:3000` pada jaringan Docker `vps_global_net`. Compose undangan berada di repo ini (`compose.vps.yml`); tidak mengubah Compose situs utama. Build memakai Node 22 dan output standalone Next.js. Port aplikasi hanya terbuka di jaringan Docker, tidak di host publik.
 
-| Field | Nilai |
-|---|---|
-| Type | CNAME |
-| Name | invitation |
-| Target | 63d20240d6610afa.vercel-dns-017.com |
-| Proxy status | DNS only (awan abu-abu) |
-| TTL | Auto |
+Turso tetap menyimpan undangan, tamu, RSVP, dan akses petugas. Supabase tetap menangani Auth serta Storage gambar dan musik. **Jangan jalankan seed, migrasi, atau impor data hanya untuk pindah host.** `SQLITE_PATH` tidak digunakan ketika `TURSO_DATABASE_URL` dan `TURSO_AUTH_TOKEN` tersedia.
 
-Nilai tersebut berasal dari `vercel domains verify invitation.riburupa.com`, bukan CNAME generik yang ditebak. Pilih satu record CNAME untuk host ini. Record apex, www, MX dan DNS layanan lain tetap terpisah.
+## 1. Sediakan env privat
 
-Alternatif: proyek Vercel → Settings → Domains → invitation.riburupa.com → **Connect Automatically** bila ditawarkan, lalu tinjau perubahan Cloudflare melalui Domain Connect. Lakukan verifikasi ulang setelah record diterapkan:
-
-```bash
-npx vercel domains verify invitation.riburupa.com
-curl -I https://invitation.riburupa.com/login
-curl -I https://invitation.riburupa.com/gaby-afdhal
-```
-
-Lanjutkan setelah konfigurasi valid, sertifikat HTTPS terbit, dan kedua halaman merespons 200. `/` memberi 404 secara sengaja, sehingga gunakan `/login` atau slug untuk mengecek kesehatan domain. [Panduan domain Vercel](https://vercel.com/docs/domains/working-with-domains/add-a-domain).
-
-## 2. Siapkan callback Supabase
-
-Supabase → proyek hosted → **Authentication → URL Configuration**:
-
-| Pengaturan | Nilai setelah DNS/HTTPS siap |
-|---|---|
-| Site URL | https://invitation.riburupa.com |
-| Redirect URLs tambahan | https://invitation.riburupa.com/auth/callback |
-
-Pertahankan callback lama `https://wedding-invitation-lovat-theta.vercel.app/auth/callback` selama perpindahan dan opsi rollback. Gunakan URL callback lengkap dan spesifik. `SUPABASE_URL` tetap menunjuk API proyek Supabase; domain web dikonfigurasi melalui `SITE_URL`. [Panduan redirect Supabase](https://supabase.com/docs/guides/auth/redirect-urls).
-
-## 3. Aktifkan origin aplikasi
-
-Setelah langkah 1–2 selesai, ubah environment **Production** proyek Vercel:
+Buat `/root/wedding-invitation/.env.production.local` dengan izin `0600`, tidak masuk Git. Isi dari konfigurasi produksi yang sudah berlaku:
 
 ```dotenv
+TURSO_DATABASE_URL=libsql://...
+TURSO_AUTH_TOKEN=...
+SUPABASE_URL=https://....supabase.co
+SUPABASE_ANON_KEY=...
+SUPABASE_SERVICE_ROLE_KEY=...
+ADMIN_EMAIL=...
 SITE_URL=https://invitation.riburupa.com
 ```
 
-Redeploy aplikasi agar build dan runtime memakai konfigurasi yang sama. `ADMIN_EMAIL`, kredensial Turso, Supabase Auth/Storage dan data undangan tetap memakai layanan yang telah dikonfigurasi. Development tetap memakai `http://localhost:3000`; Preview memiliki konfigurasi dan callback terpisah.
+`SUPABASE_SERVICE_ROLE_KEY` diperlukan untuk upload musik dari dashboard. Jangan menaruh env dalam Compose, Dockerfile, log, atau dokumen. Docker BuildKit menerima berkas env sebagai secret mount; image hasil build tidak menyimpan berkas tersebut. Env yang sama dipasok ke proses runtime oleh Compose. Periksa nama dan izin berkas tanpa menampilkan nilai: `stat -c '%a %n' .env.production.local`.
 
-Mulai login dari `https://invitation.riburupa.com/login` dan bagikan URL domain baru. PKCE verifier/session berada di cookie origin tempat login dimulai; memulai login dari alias lama lalu diarahkan ke callback domain baru dapat gagal. Jika alias lama dibuat redirect ke domain baru melalui pengaturan Domains Vercel, pertahankan path dan query (`?to=`) dan aktifkan hanya setelah domain baru teruji. Uji ulang link tamu personal setelah redirect.
+## 2. Siapkan callback Supabase
 
-Cookie login/RSVP tidak otomatis berpindah antar-domain. Pengunjung perlu login ulang pada domain baru; link personal `?to=` tetap mengenali tamu yang sama. Pengisi RSVP link umum dari domain baru dapat dianggap pengunjung baru karena cookie lama tidak tersedia. Tidak mengubah domain cookie menjadi `.riburupa.com`.
+Pada proyek Supabase hosted → **Authentication → URL Configuration**, tambahkan `https://invitation.riburupa.com/auth/callback` ke Redirect URLs. Pemilik mengonfirmasi callback ini telah ditambahkan pada 7 November 2026; keberhasilan login masih perlu diuji. Setelah HTTPS dan login di domain baru teruji, jadikan `https://invitation.riburupa.com` sebagai Site URL. Pertahankan callback lama `https://wedding-invitation-lovat-theta.vercel.app/auth/callback` selama masa rollback.
 
-## 4. Verifikasi setelah aktivasi
+Magic link harus dimulai dan diselesaikan pada domain yang sama karena verifier PKCE ada di cookie browser. Pengiriman magic link ke petugas di luar tim Supabase memerlukan custom SMTP; statusnya belum dikonfirmasi. Domain web dan sertifikatnya tidak menggantikan konfigurasi SMTP.
 
-- `/gaby-afdhal`: cover, gambar, carousel, RSVP dan musik yang sudah dipasang berjalan.
-- Link personal hasil salin dashboard memakai `https://invitation.riburupa.com/<slug>?to=...` dengan token tetap utuh; gambar Open Graph memakai domain baru.
-- Login admin dan petugas via email kembali ke `/auth/callback`, kemudian `/dashboard`/halaman tamu. Email di luar daftar tetap ditolak.
-- `/`, `/home` dan slug tidak terbit memberi 404; dashboard anonim menuju `/login`.
+## 3. Build dan jalankan
 
-Magic link hosted masih memerlukan custom SMTP untuk petugas di luar tim Supabase. Domain web saja belum mengaktifkan pengiriman email. Konfigurasi sender/DNS email mengikuti penyedia SMTP yang dipilih, terpisah dari CNAME web. [SMTP Supabase](https://supabase.com/docs/guides/auth/auth-smtp).
+Setelah env dan callback siap, dari `/root/wedding-invitation`:
 
-## Rollback origin
+```bash
+docker compose -f compose.vps.yml config --quiet
+docker compose -f compose.vps.yml build
+docker compose -f compose.vps.yml up -d
+docker compose -f compose.vps.yml ps
+```
 
-Jika ditemukan masalah, kembalikan `SITE_URL` Production ke `https://wedding-invitation-lovat-theta.vercel.app`, kembalikan Site URL Supabase ke alamat itu, pastikan callback lama tetap diizinkan, lalu redeploy. Nonaktifkan redirect alias lama jika sebelumnya diaktifkan. Data Turso dan objek Storage tidak perlu dimigrasikan untuk rollback domain.
+Build awal pada VPS 1 GiB RAM dan disk 20 GiB memerlukan ruang sementara; periksa `df -h /` sebelum build. Cache Docker yang tidak dipakai boleh dibersihkan dengan `docker builder prune`, tanpa menyentuh image/container aktif. Jangan menjalankan `docker compose down` dari `/root/vps-infra`.
+
+## 4. Verifikasi cutover
+
+```bash
+curl -I https://invitation.riburupa.com/login
+curl -I https://invitation.riburupa.com/gaby-afdhal
+curl -I https://invitation.riburupa.com/
+curl -I https://riburupa.com/
+docker compose -f compose.vps.yml ps
+```
+
+Harapkan `/login` dan slug terbit 200, `/` 404, situs utama tetap 200, container sehat. Uji gambar dan musik, link personal `?to=`, RSVP, login admin serta petugas, dan kembali dari `/auth/callback`. Pastikan link salin dashboard dan Open Graph memakai subdomain baru. Cookie Vercel lama tidak berpindah ke subdomain, sehingga pengunjung login lagi; RSVP dari link umum pada browser baru dapat menjadi respons baru.
+
+Pantau log tanpa mencetak env: `docker compose -f compose.vps.yml logs --tail=100 invitation`. Pada deploy kode berikutnya, build ulang image dan jalankan `up -d` hanya pada Compose undangan.
+
+## DNS dan rollback
+
+Cloudflare saat ini mem-proxy `invitation` menuju VPS. Jangan mengubah record apex, `www`, MX, atau record subdomain lain. Jika perlu kembali ke Vercel, arahkan hanya record `invitation` ke CNAME proyek Vercel `63d20240d6610afa.vercel-dns-017.com` dengan **DNS only**, pastikan domain proyek Vercel tervalidasi dan HTTPS aktif, lalu kembalikan Site URL Supabase dan `SITE_URL` Production Vercel ke `https://wedding-invitation-lovat-theta.vercel.app` jika sebelumnya diubah. Callback lama harus tetap terdaftar. Hentikan hanya container undangan setelah cutover rollback berhasil. Data Turso dan objek Storage tetap sama.
