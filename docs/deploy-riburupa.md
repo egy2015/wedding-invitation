@@ -6,8 +6,9 @@ Target: **https://invitation.riburupa.com**. Undangan publik berada di `/<slug>`
 
 - VPS `www` sudah menjalankan Nginx Docker bersama di port 80/443. Situs `riburupa.com`/`www` dan subdomain lain memiliki virtual host terpisah.
 - DNS `invitation.riburupa.com` sudah melewati Cloudflare menuju VPS: tantangan HTTP-01 Certbot berhasil. Sertifikat origin Let's Encrypt khusus subdomain berlaku hingga 4 Februari 2027 dan dicakup oleh cron pembaruan harian `/root/scripts/renew-ssl.sh`.
-- Virtual host khusus `invitation.riburupa.com` sudah dipasang di `/root/vps-infra/nginx/conf.d/invitation.conf`; `nginx -t` dan reload lulus. HTTPS Cloudflare ke origin kini tidak lagi 526. Selama container aplikasi belum aktif, responsnya 502.
-- Container aplikasi belum diaktifkan. Env privat di VPS sudah berisi Turso, URL Supabase, admin dan `SITE_URL`; koneksi baca Turso berhasil. Nilai `SUPABASE_PUBLISHABLE_KEY` dan `SUPABASE_SECRET_KEY` masih kosong. Pemilik sudah menambahkan callback subdomain ke Supabase; login di domain baru belum diverifikasi. Vercel lama masih melayani aplikasi produksi.
+- Virtual host khusus `invitation.riburupa.com` sudah dipasang di `/root/vps-infra/nginx/conf.d/invitation.conf`; `nginx -t` dan reload lulus. HTTPS Cloudflare ke origin aktif.
+- Container `wedding_invitation_app` sudah berjalan dan sehat dengan `SITE_URL=https://invitation.riburupa.com`. Env privat mode 0600 lengkap; koneksi baca Turso, Auth health Supabase, dan akses baca admin Storage berhasil. Tanpa migrasi, seed, atau perubahan data.
+- Dari luar, `/login` dan `/gaby-afdhal` memberi 200; `/` dan `/home` 404; dashboard anonim menuju `/login`. Gambar, audio, dan aset statis memberi 200. Callback dengan error kembali ke login domain baru. Situs utama dan Vercel lama tetap 200. Login email admin/petugas belum diverifikasi; custom SMTP belum dikonfirmasi.
 
 ## Topologi
 
@@ -23,13 +24,13 @@ Buat `/root/wedding-invitation/.env.production.local` dengan izin `0600`, tidak 
 TURSO_DATABASE_URL=libsql://...
 TURSO_AUTH_TOKEN=...
 SUPABASE_URL=https://....supabase.co
-SUPABASE_ANON_KEY=...
-SUPABASE_SERVICE_ROLE_KEY=...
+SUPABASE_PUBLISHABLE_KEY=...
+SUPABASE_SECRET_KEY=...
 ADMIN_EMAIL=...
 SITE_URL=https://invitation.riburupa.com
 ```
 
-`SUPABASE_SERVICE_ROLE_KEY` diperlukan untuk upload musik dari dashboard. Jangan menaruh env dalam Compose, Dockerfile, log, atau dokumen. Docker BuildKit menerima berkas env sebagai secret mount; image hasil build tidak menyimpan berkas tersebut. Env yang sama dipasok ke proses runtime oleh Compose. Periksa nama dan izin berkas tanpa menampilkan nilai: `stat -c '%a %n' .env.production.local`.
+`SUPABASE_SECRET_KEY` (atau alias `SUPABASE_SERVICE_ROLE_KEY`) diperlukan untuk upload musik dari dashboard. Aplikasi menerima `SUPABASE_PUBLISHABLE_KEY` sebagai alias kunci publik Auth. Jangan menaruh env dalam Compose, Dockerfile, log, atau dokumen. Docker BuildKit menerima berkas env sebagai secret mount; image hasil build tidak menyimpan berkas tersebut. Env yang sama dipasok ke proses runtime oleh Compose. Periksa nama dan izin berkas tanpa menampilkan nilai: `stat -c '%a %n' .env.production.local`.
 
 ## 2. Siapkan callback Supabase
 
@@ -62,7 +63,7 @@ docker compose -f compose.vps.yml ps
 
 Harapkan `/login` dan slug terbit 200, `/` 404, situs utama tetap 200, container sehat. Uji gambar dan musik, link personal `?to=`, RSVP, login admin serta petugas, dan kembali dari `/auth/callback`. Pastikan link salin dashboard dan Open Graph memakai subdomain baru. Cookie Vercel lama tidak berpindah ke subdomain, sehingga pengunjung login lagi; RSVP dari link umum pada browser baru dapat menjadi respons baru.
 
-Pantau log tanpa mencetak env: `docker compose -f compose.vps.yml logs --tail=100 invitation`. Pada deploy kode berikutnya, build ulang image dan jalankan `up -d` hanya pada Compose undangan.
+Pantau log tanpa mencetak env: `docker compose -f compose.vps.yml logs --tail=100 invitation`. Pada deploy kode berikutnya, build ulang image dan jalankan `up -d` hanya pada Compose undangan. Jika nilai env yang dipakai saat build berubah, gunakan `docker compose -f compose.vps.yml build --no-cache invitation` karena isi BuildKit secret tidak menjadi kunci cache.
 
 ## DNS dan rollback
 

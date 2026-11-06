@@ -51,7 +51,7 @@ Halaman yang sudah di-cache perlu diterbitkan ulang lewat dashboard pemilik sete
 
 ### Deployment dan backup
 
-Target produksi baru: **invitation.riburupa.com** di VPS. Cloudflare sudah menuju VPS dan sertifikat origin serta virtual host Nginx sudah siap; container aplikasi menunggu kunci Supabase produksi yang belum diisi. Env Turso sudah tersedia privat di VPS dan koneksi baca berhasil. Callback Auth baru sudah ditambahkan oleh pemilik, tetapi login belum diuji. Lihat [panduan deployment RibuRupa](docs/deploy-riburupa.md) untuk aktivasi, pengujian dan rollback. Vercel lama tetap aktif selama perpindahan; origin aplikasi diatur melalui `SITE_URL`.
+Target produksi baru: **invitation.riburupa.com** di VPS, kini live melalui Cloudflare, Nginx dan container Next.js. Env Turso/Supabase tetap privat di VPS; database dan Storage tidak dipindahkan. Callback Auth baru sudah ditambahkan oleh pemilik, tetapi login email pada domain baru belum diuji. Lihat [panduan deployment RibuRupa](docs/deploy-riburupa.md) untuk pengujian dan rollback. Vercel lama tetap aktif selama perpindahan; origin aplikasi diatur melalui `SITE_URL`.
 
 GitHub: `https://github.com/this-egy2015/wedding-invitation`; push SSH ke `main` sudah berhasil. Untuk aplikasi penuh di Vercel, isi `TURSO_DATABASE_URL` dan `TURSO_AUTH_TOKEN` serta Supabase hosted dan `SITE_URL`. Runtime menolak fallback file lokal di Vercel. Lihat [alur remote](readme-howto.md#aplikasi-penuh-di-vercel). [Vercel tidak menyediakan persistensi file SQLite lokal](https://vercel.com/kb/guide/is-sqlite-supported-in-vercel). `.vercelignore` mengecualikan environment privat, DB/backup, dan konfigurasi editor saat upload source.
 

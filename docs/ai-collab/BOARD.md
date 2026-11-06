@@ -4,9 +4,11 @@
 
 | Agen | Branch | Tugas | File yang disentuh |
 |---|---|---|---|
-| codex | `codex/vps-deployment` | TLS/Nginx dan container siap; aktivasi menunggu dua kunci Supabase yang masih kosong | `README.md`, `docs/deploy-riburupa.md`, `docs/ai-collab/` |
+| — | — | VPS live; login email dan Site URL Supabase menunggu verifikasi pemilik | — |
 
 ## Handoff terakhir
+
+- **2026-11-07, codex**: `codex/vps-deployment`: env Supabase dilengkapi privat, Auth health dan Storage admin read 200, build VPS produksi berhasil. `wedding_invitation_app` sehat (sekitar 102 MiB dari batas 512 MiB). Cloudflare `/login` dan `/gaby-afdhal` 200; `/` dan `/home` 404; dashboard anonim redirect login; gambar, audio, aset statis 200; OG domain baru benar. `riburupa.com` dan Vercel lama tetap 200. Cache build dibersihkan, ruang disk kembali sekitar 3,4 GiB. Login magic link admin/petugas dan Site URL Supabase masih menunggu verifikasi pemilik; custom SMTP belum dikonfirmasi. Data Turso/Storage tidak diubah.
 
 - **2026-11-07, codex**: Pemilik menaruh `.env.production` di VPS; berkas dipindah ke `.env.production.local` dan izin diketatkan ke 0600. Turso read-only `SELECT 1` berhasil, `SITE_URL` dan admin cocok. `SUPABASE_PUBLISHABLE_KEY` serta `SUPABASE_SECRET_KEY` masih kosong setelah parsing, sehingga build produksi dihentikan sebelum aktivasi. Isi kedua nilai secara privat, lalu `docker compose -f compose.vps.yml build invitation` dan `up -d`; ulangi smoke domain serta login. Vercel dan data produksi tidak berubah.
 
