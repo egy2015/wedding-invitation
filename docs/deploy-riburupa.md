@@ -7,7 +7,7 @@ Target: **https://invitation.riburupa.com**. Undangan publik berada di `/<slug>`
 - VPS `www` sudah menjalankan Nginx Docker bersama di port 80/443. Situs `riburupa.com`/`www` dan subdomain lain memiliki virtual host terpisah.
 - DNS `invitation.riburupa.com` sudah melewati Cloudflare menuju VPS: tantangan HTTP-01 Certbot berhasil. Sertifikat origin Let's Encrypt khusus subdomain berlaku hingga 4 Februari 2027 dan dicakup oleh cron pembaruan harian `/root/scripts/renew-ssl.sh`.
 - Virtual host khusus `invitation.riburupa.com` sudah dipasang di `/root/vps-infra/nginx/conf.d/invitation.conf`; `nginx -t` dan reload lulus. HTTPS Cloudflare ke origin kini tidak lagi 526. Selama container aplikasi belum aktif, responsnya 502.
-- Container aplikasi belum diaktifkan karena env produksi Turso/Supabase belum tersedia di VPS. Pemilik sudah menambahkan callback subdomain ke Supabase; login di domain baru belum diverifikasi. Vercel lama masih melayani aplikasi produksi.
+- Container aplikasi belum diaktifkan. Env privat di VPS sudah berisi Turso, URL Supabase, admin dan `SITE_URL`; koneksi baca Turso berhasil. Nilai `SUPABASE_PUBLISHABLE_KEY` dan `SUPABASE_SECRET_KEY` masih kosong. Pemilik sudah menambahkan callback subdomain ke Supabase; login di domain baru belum diverifikasi. Vercel lama masih melayani aplikasi produksi.
 
 ## Topologi
 

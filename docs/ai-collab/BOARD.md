@@ -4,9 +4,11 @@
 
 | Agen | Branch | Tugas | File yang disentuh |
 |---|---|---|---|
-| codex | `codex/vps-deployment` | Menyiapkan container Next.js dan virtual host VPS; aktivasi menunggu env produksi dan callback Supabase | `next.config.ts`, `compose.vps.yml`, `deploy/`, `.dockerignore`, `.env.example`, `README.md`, `docs/deploy-riburupa.md`, `docs/ai-collab/` |
+| codex | `codex/vps-deployment` | TLS/Nginx dan container siap; aktivasi menunggu dua kunci Supabase yang masih kosong | `README.md`, `docs/deploy-riburupa.md`, `docs/ai-collab/` |
 
 ## Handoff terakhir
+
+- **2026-11-07, codex**: Pemilik menaruh `.env.production` di VPS; berkas dipindah ke `.env.production.local` dan izin diketatkan ke 0600. Turso read-only `SELECT 1` berhasil, `SITE_URL` dan admin cocok. `SUPABASE_PUBLISHABLE_KEY` serta `SUPABASE_SECRET_KEY` masih kosong setelah parsing, sehingga build produksi dihentikan sebelum aktivasi. Isi kedua nilai secara privat, lalu `docker compose -f compose.vps.yml build invitation` dan `up -d`; ulangi smoke domain serta login. Vercel dan data produksi tidak berubah.
 
 - **2026-11-07, codex**: `codex/vps-deployment`: VPS `www` diperiksa; DNS Cloudflare subdomain sudah sampai VPS. Sertifikat Let's Encrypt khusus subdomain terbit, virtual host Nginx dipasang, 526 teratasi (sementara 502 karena upstream belum diaktifkan). Compose + Dockerfile Next.js standalone Node 22 disiapkan tanpa migrasi data; build image, typecheck, 28 tes, Compose config dan smoke `/login`/root dengan env tiruan lulus. Situs utama tetap 200. Pemilik mengonfirmasi callback Supabase baru sudah ditambahkan. Aktivasi menunggu `.env.production.local` privat Turso/Supabase/admin di VPS, lalu build/launch dan smoke produksi. Lihat `notes/2026-11-07-codex-vps-deployment.md`.
 
