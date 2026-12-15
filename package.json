@@ -14,12 +14,11 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/migrate-db.ts",
     "db:backup": "node scripts/backup-db.ts",
-    "db:seed": "node scripts/seed-db.ts"
+    "db:seed": "node scripts/seed-db.ts",
+    "db:import-hosted": "node scripts/import-hosted.ts"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
-    "@supabase/ssr": "^0.7.0",
-    "@supabase/supabase-js": "^2.57.4",
     "better-sqlite3": "^13.0.3",
     "drizzle-orm": "^0.45.2",
     "next": "^16.4.3",
@@ -35,7 +34,6 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "drizzle-kit": "^0.31.0",
-    "supabase": "^2.122.0",
     "tailwindcss": "^4.1.0",
     "typescript": "^6.0.3"
   },

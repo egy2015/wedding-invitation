@@ -1,6 +1,5 @@
 import { isPublicInvitationSlug } from "./invitation-url.ts";
 
-export const MUSIC_BUCKET = "wedding-music";
 export const MUSIC_FILE = "audio/music.mp3";
 export const MAX_MUSIC_BYTES = 10 * 1024 * 1024;
 

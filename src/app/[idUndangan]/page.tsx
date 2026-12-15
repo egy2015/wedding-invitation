@@ -5,6 +5,7 @@ import { getGuestByToken } from "@/features/guests/queries";
 import { getPublishedInvitation } from "@/features/invitations/queries";
 import { formatEventDate } from "@/lib/time";
 import { getTemplate } from "@/templates";
+import { resolveTheme } from "@/lib/template-catalog";
 
 type Props = {
   params: Promise<{ idUndangan: string }>;
@@ -29,10 +30,11 @@ export default async function InvitationPage({ params, searchParams }: Props) {
   const { idUndangan } = await params;
   const invitation = await getPublishedInvitation(idUndangan);
   const template = invitation && getTemplate(invitation.templateId);
-  if (!invitation || !template) notFound();
+  const theme = invitation && await resolveTheme(invitation.templateId);
+  if (!invitation || !template || !theme) notFound();
   const { to } = await searchParams;
   const token = typeof to === "string" ? to : null;
   const visitorToken = token ?? (await cookies()).get(`rsvp-${idUndangan}`)?.value;
   const guest = visitorToken ? await getGuestByToken(invitation.id, visitorToken) : null;
-  return <main className="min-h-dvh bg-cocoa"><template.Component slug={idUndangan} content={invitation.content} guest={guest} token={guest ? token : null} preview={false} /></main>;
+  return <main className="min-h-dvh" style={{ background: theme.colors.dark }}><template.Component slug={idUndangan} content={invitation.content} guest={guest} token={guest ? token : null} preview={false} theme={theme} /></main>;
 }

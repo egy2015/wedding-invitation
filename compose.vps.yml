@@ -1,3 +1,5 @@
+# invitation.riburupa.com on the RibuRupa laptop server (primary) and VPS (read-only fallback).
+# Data (SQLite + uploaded photos/music) lives in ./data on the host; nothing is hosted elsewhere.
 services:
   invitation:
     build:
@@ -5,6 +7,7 @@ services:
       dockerfile: deploy/Dockerfile
       secrets:
         - production_env
+    image: wedding-invitation-invitation
     container_name: wedding_invitation_app
     restart: unless-stopped
     mem_limit: 512m
@@ -15,10 +18,15 @@ services:
       NODE_ENV: production
       HOSTNAME: 0.0.0.0
       PORT: "3000"
+      CMS_URL: http://riburupa_cms_app:3000
+      EMAIL_WEBHOOK_URL: http://email_webhook:8080/send
+    volumes:
+      - ./data:/app/data
     expose:
       - "3000"
     networks:
       - vps_global_net
+      - shorten_email
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
@@ -33,3 +41,7 @@ secrets:
 networks:
   vps_global_net:
     external: true
+  # Email webhook network of the RibuRupa stack (compose project "riburupa" on the laptop).
+  shorten_email:
+    external: true
+    name: ${SHORTEN_EMAIL_NETWORK:-riburupa_shorten_email}

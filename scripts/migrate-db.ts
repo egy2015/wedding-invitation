@@ -8,7 +8,7 @@ const envFile = process.env.APP_ENV_FILE ?? ".env.local";
 if (process.env.APP_ENV_FILE || existsSync(envFile)) process.loadEnvFile(envFile);
 const client = await connectDatabase();
 try {
-  if (!process.env.TURSO_DATABASE_URL && (await client.execute("select name from sqlite_master where type = 'table' and name = 'invitations'")).rows.length) {
+  if ((await client.execute("select name from sqlite_master where type = 'table' and name = 'invitations'")).rows.length) {
     const local = openSqlite(process.env.SQLITE_PATH ?? "./data/wedding.sqlite");
     try { console.log("Backup sebelum migrasi:", await backupSqlite(local)); }
     finally { local.close(); }

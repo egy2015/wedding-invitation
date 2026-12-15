@@ -9,3 +9,5 @@ if (!existsSync(path)) throw new Error("Database belum ada; jalankan db:migrate 
 const client = openSqlite(path);
 try { console.log("Backup SQLite konsisten tersimpan:", await backupSqlite(client)); }
 finally { client.close(); }
+// NOTE: run only while the app is stopped. With the app running, use POST /internal/snapshot
+// (libsql in the server does not share locks with other processes).

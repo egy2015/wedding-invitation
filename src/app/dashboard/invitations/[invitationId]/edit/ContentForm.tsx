@@ -4,8 +4,8 @@ import { useActionState, useState, useTransition } from "react";
 import { FormErrors } from "@/components/FormErrors";
 import type { FormState } from "@/features/invitations/actions";
 import type { InvitationContent } from "@/features/invitations/content";
-import { prepareMusicUploadAction } from "@/features/invitations/music-actions";
 import { musicFileError } from "@/lib/music-upload";
+import { imageFileError } from "@/lib/asset-upload";
 
 type Props = {
   invitationId: string;
@@ -33,6 +33,54 @@ function Field({ name, label, defaultValue, type = "text", required, hint }: {
   );
 }
 
+/** Uploads to this server (data/assets) and returns the public /berubah/<slug>/... path. */
+async function uploadAsset(invitationId: string, kind: "image" | "music", file: File) {
+  const body = new FormData();
+  body.set("kind", kind);
+  body.set("file", file);
+  const response = await fetch(`/dashboard/invitations/${invitationId}/upload`, { method: "POST", body });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || typeof result.url !== "string") throw new Error(result.error || "Unggahan gagal. Coba lagi.");
+  return result.url as string;
+}
+
+function ImageField({ invitationId, name, label, defaultValue, required, hint }: {
+  invitationId: string;
+  name: string;
+  label: string;
+  defaultValue?: string;
+  required?: boolean;
+  hint?: string;
+}) {
+  const [value, setValue] = useState(defaultValue ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  return (
+    <div>
+      <label htmlFor={name} className="label">{label}</label>
+      <div className="flex gap-2">
+        <input id={name} name={name} value={value} onChange={(e) => setValue(e.target.value)} required={required} className="input" />
+        <label className="btn-secondary shrink-0 cursor-pointer">
+          {busy ? "Mengunggah…" : "Unggah"}
+          <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={async (e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (!file) return;
+            const invalid = imageFileError(file);
+            if (invalid) { setError(invalid); return; }
+            setBusy(true); setError("");
+            try { setValue(await uploadAsset(invitationId, "image", file)); }
+            catch (err) { setError((err as Error).message); }
+            finally { setBusy(false); }
+          }} />
+        </label>
+      </div>
+      {hint && <p className="mt-1 text-xs text-neutral-500">{hint}</p>}
+      {error && <p role="alert" className="mt-1 text-sm text-red-700">{error}</p>}
+    </div>
+  );
+}
+
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset className="space-y-3 rounded-lg border bg-white p-4">
@@ -49,6 +97,9 @@ export function ContentForm({ invitationId, initial, timezones, action }: Props)
   const [musicUrl, setMusicUrl] = useState(initial?.musicUrl ?? "");
   const [musicMessage, setMusicMessage] = useState("");
   const [musicError, setMusicError] = useState("");
+  const [gallery, setGallery] = useState(initial?.galleryUrls.join("\n") ?? "");
+  const [galleryBusy, setGalleryBusy] = useState(false);
+  const [galleryError, setGalleryError] = useState("");
 
   function uploadMusic(file: File) {
     setMusicError("");
@@ -57,20 +108,10 @@ export function ContentForm({ invitationId, initial, timezones, action }: Props)
     if (error) { setMusicError(error); return; }
     startUpload(async () => {
       try {
-        const result = await prepareMusicUploadAction(invitationId, { name: file.name, size: file.size, type: file.type });
-        if (result.error || !result.signedUrl) {
-          setMusicError(result.error ?? "Unggahan belum tersedia.");
-          return;
-        }
-        const response = await fetch(result.signedUrl, {
-          method: "PUT", body: file,
-          headers: { "Content-Type": "audio/mpeg", "Cache-Control": "max-age=0" },
-        });
-        if (!response.ok) throw new Error("Upload failed");
-        setMusicUrl(result.musicUrl);
+        setMusicUrl(await uploadAsset(invitationId, "music", file));
         setMusicMessage("Lagu berhasil diunggah. Simpan Draft dan Publikasikan untuk memasang lagu pertama kali. Lagu pengganti langsung menimpa lagu sebelumnya.");
-      } catch {
-        setMusicError("Lagu gagal diunggah. Periksa koneksi lalu pilih file kembali.");
+      } catch (err) {
+        setMusicError((err as Error).message || "Lagu gagal diunggah. Periksa koneksi lalu pilih file kembali.");
       }
     });
   }
@@ -82,7 +123,7 @@ export function ContentForm({ invitationId, initial, timezones, action }: Props)
       <Field name={`${key}.parents`} label="Putra/Putri dari" defaultValue={initial?.[key].parents} required />
       <Field name={`${key}.birthOrder`} label="Urutan anak (opsional)" defaultValue={initial?.[key].birthOrder} hint="Contoh: pertama, kedua, bungsu." />
       <Field name={`${key}.instagram`} label="Instagram (tanpa @)" defaultValue={initial?.[key].instagram} />
-      <Field name={`${key}.photoUrl`} label="Path foto" defaultValue={initial?.[key].photoUrl} />
+      <ImageField invitationId={invitationId} name={`${key}.photoUrl`} label="Foto" defaultValue={initial?.[key].photoUrl} />
     </Section>
   );
 
@@ -95,7 +136,7 @@ export function ContentForm({ invitationId, initial, timezones, action }: Props)
       <Field name={`${key}.venue`} label="Tempat" defaultValue={initial?.[key].venue} required />
       <Field name={`${key}.address`} label="Alamat" defaultValue={initial?.[key].address} required />
       <Field name={`${key}.mapsUrl`} label="Link Google Maps" type="url" defaultValue={initial?.[key].mapsUrl} />
-      <Field name={`${key}.mapImageUrl`} label="Path gambar peta (opsional)" defaultValue={initial?.[key].mapImageUrl} />
+      <ImageField invitationId={invitationId} name={`${key}.mapImageUrl`} label="Gambar peta (opsional)" defaultValue={initial?.[key].mapImageUrl} />
     </Section>
   );
 
@@ -104,7 +145,7 @@ export function ContentForm({ invitationId, initial, timezones, action }: Props)
       // Submit via transition instead of `action=` so React does not reset the fields when validation fails.
       onSubmit={(e) => {
         e.preventDefault();
-        if (uploading) return;
+        if (uploading || galleryBusy) return;
         const formData = new FormData(e.currentTarget);
         startTransition(() => formAction(formData));
       }}
@@ -123,10 +164,11 @@ export function ContentForm({ invitationId, initial, timezones, action }: Props)
             ))}
           </select>
         </div>
-        <Field name="coverImageUrl" label="Path foto cover" defaultValue={initial?.coverImageUrl} required hint="Contoh: /berubah/gaby-afdhal/cover.jpg" />
-        <Field
+        <ImageField invitationId={invitationId} name="coverImageUrl" label="Foto cover" defaultValue={initial?.coverImageUrl} required hint="Unggah foto, atau isi path /berubah/<slug>/<file>." />
+        <ImageField
+          invitationId={invitationId}
           name="coverPortraitUrl"
-          label="Path foto bingkai cover (opsional)"
+          label="Foto bingkai cover (opsional)"
           defaultValue={initial?.coverPortraitUrl}
           hint="Foto di dalam bingkai heksagon. Jika kosong, memakai foto cover."
         />
@@ -169,7 +211,7 @@ export function ContentForm({ invitationId, initial, timezones, action }: Props)
           <textarea id="quote.text" name="quote.text" rows={3} defaultValue={initial?.quote.text} className="input" />
         </div>
         <Field name="quote.source" label="Sumber" defaultValue={initial?.quote.source} />
-        <Field name="quote.imageUrl" label="Path foto kutipan (opsional)" defaultValue={initial?.quote.imageUrl} />
+        <ImageField invitationId={invitationId} name="quote.imageUrl" label="Foto kutipan (opsional)" defaultValue={initial?.quote.imageUrl} />
       </Section>
 
       {event("akad", "Akad")}
@@ -177,15 +219,35 @@ export function ContentForm({ invitationId, initial, timezones, action }: Props)
 
       <Section title="Galeri">
         <label htmlFor="galleryUrls" className="label">
-          Path foto /berubah/idUndangan/file, satu per baris (maks. 30)
+          {"Foto galeri: unggah, atau isi path /berubah/<slug>/<file>, satu per baris (maks. 30)"}
         </label>
         <textarea
           id="galleryUrls"
           name="galleryUrls"
           rows={5}
-          defaultValue={initial?.galleryUrls.join("\n")}
+          value={gallery}
+          onChange={(e) => setGallery(e.target.value)}
           className="input font-mono"
         />
+        <label className="btn-secondary inline-flex cursor-pointer">
+          {galleryBusy ? "Mengunggah…" : "Tambah foto ke galeri"}
+          <input type="file" multiple accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={galleryBusy} onChange={async (e) => {
+            const files = Array.from(e.target.files ?? []);
+            e.target.value = "";
+            setGalleryError("");
+            setGalleryBusy(true);
+            try {
+              for (const file of files) {
+                const invalid = imageFileError(file);
+                if (invalid) throw new Error(`${file.name}: ${invalid}`);
+                const url = await uploadAsset(invitationId, "image", file);
+                setGallery((current) => [current.trim(), url].filter(Boolean).join("\n"));
+              }
+            } catch (err) { setGalleryError((err as Error).message); }
+            finally { setGalleryBusy(false); }
+          }} />
+        </label>
+        {galleryError && <p role="alert" className="text-sm text-red-700">{galleryError}</p>}
       </Section>
 
       <Section title="Tanda Kasih">

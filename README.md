@@ -1,6 +1,18 @@
 # Wedding Invitation Platform
 
-Next.js App Router + SQLite/libSQL (Drizzle) + Supabase Auth/Storage. Development memakai file SQLite privat; produksi memakai Turso (SQLite remote) pada Vercel lama dan target VPS. Modular monolith dengan pemisahan per domain di `src/features`.
+Next.js App Router + SQLite lokal (libSQL/Drizzle), **self-hosted penuh** di server RibuRupa. Modular monolith dengan pemisahan per domain di `src/features`.
+
+## Arsitektur sekarang (sejak 16 Des 2026)
+
+> Bagian lain di README ini yang menyebut Supabase, Turso, atau Vercel adalah **riwayat**. Project Supabase lama sudah tidak ada (DNS-nya hilang), dan semuanya dipindah ke server sendiri. Lihat `docs/ai-collab/DECISIONS.md` #003.
+
+- **Data**: satu file SQLite `data/wedding.sqlite`. Migrasi Drizzle dijalankan otomatis saat server start.
+- **Login**: magic link buatan sendiri (`src/db/sessions.ts`). Token disimpan sebagai hash SHA-256, berlaku 15 menit, sekali pakai, maksimal 3 link per 15 menit. Sesi 30 hari di cookie HttpOnly `inv_session`. Email dikirim lewat email webhook RibuRupa (`EMAIL_WEBHOOK_URL`). `GET /auth/callback` hanya menampilkan tombol (aman dari pemindai email), dan token dipakai saat `POST`.
+- **Foto & lagu**: disimpan di `data/assets/berubah/<slug>/...` dan disajikan oleh `/berubah/...` (mendukung Range). Unggah dari editor lewat `POST /dashboard/invitations/<id>/upload` (khusus admin), dengan validasi isi file (JPG/PNG/WEBP ≤ 8 MB, MP3 ≤ 10 MB).
+- **7 template**: satu layout (`ClassicTemplate`) dengan 7 tema (`src/templates/themes.ts`): Minang Klasik, Elegan Emas, Floral Pastel, Rustic Kraft, Modern Minimalis, Jawa Sogan, Biru Samudra. Nama, deskripsi, aktif/nonaktif, urutan, dan 4 warna utama diatur di **CMS RibuRupa → Template undangan** (`CMS_URL`, cache 60 detik, kembali ke bawaan kode bila CMS mati). Admin memilih template per undangan di halaman Edit, dan bisa preview tiap template dengan `?template=<id>`.
+- **Backup/sinkron**: libsql di server tidak berbagi lock dengan proses lain. **Jangan membuka file DB live dari luar.** Pakai `POST /internal/snapshot` (header `x-snapshot-token: $SNAPSHOT_TOKEN`, dari dalam container), yang menulis `data/snapshot.sqlite`. Script `db:backup`/`db:seed`/`db:migrate`/`import-hosted`/`restore-assets` hanya dijalankan saat app mati.
+- **Deploy**: `compose.vps.yml` (container user `node` uid 1000, `./data` di-bind). Di server RibuRupa, laptop server adalah server utama dan VPS menjadi cadangan baca-saja (lihat repo `vps-deployment-handoff`).
+
 
 ## Setup
 
@@ -76,7 +88,6 @@ src/
   templates/                registry template (kode) + template "classic"
   db/                       Drizzle schema & client
   lib/                      auth (requireUser), supabase client, util zona waktu
-  proxy.ts                  refresh session Supabase (bukan auth gate)
 ```
 
 ## Keputusan desain

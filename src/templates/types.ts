@@ -1,4 +1,5 @@
 import type { InvitationContent } from "@/features/invitations/content";
+import type { Theme } from "./themes";
 
 export type TemplateGuest = {
   name: string;
@@ -17,4 +18,6 @@ export type TemplateProps = {
   token: string | null;
   /** Owner preview of a draft: RSVP is disabled. */
   preview: boolean;
+  /** Resolved theme (code defaults + CMS overrides). */
+  theme: Theme;
 };

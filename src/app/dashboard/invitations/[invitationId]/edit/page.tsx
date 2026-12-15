@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import {
+  changeTemplateAction,
   deleteInvitationAction,
   publishAction,
   saveDraftAction,
@@ -8,11 +9,13 @@ import {
 } from "@/features/invitations/actions";
 import { TIMEZONES } from "@/features/invitations/content";
 import { getOwnedInvitation } from "@/features/invitations/queries";
+import { getTemplateCatalog } from "@/lib/template-catalog";
 import { ContentForm } from "./ContentForm";
 
 export default async function EditInvitationPage({ params }: { params: Promise<{ invitationId: string }> }) {
   const { invitationId } = await params;
   const invitation = await getOwnedInvitation(invitationId);
+  const catalog = await getTemplateCatalog();
   const hasUnpublishedChanges =
     JSON.stringify(invitation.draftContent) !== JSON.stringify(invitation.publishedContent);
 
@@ -49,6 +52,34 @@ export default async function EditInvitationPage({ params }: { params: Promise<{
           )}
         </div>
       </div>
+
+      <section className="space-y-3 rounded-lg border bg-white p-4">
+        <h2 className="font-semibold">Template</h2>
+        <form action={changeTemplateAction.bind(null, invitation.id)} className="flex flex-wrap items-end gap-2">
+          <div className="min-w-56 flex-1">
+            <label htmlFor="templateId" className="label">Pilih template</label>
+            <select id="templateId" name="templateId" defaultValue={invitation.templateId} className="input">
+              {catalog.map((t) => (
+                <option key={t.id} value={t.id} disabled={!t.active && t.id !== invitation.templateId}>
+                  {t.name}{t.active ? "" : " (nonaktif)"}
+                </option>
+              ))}
+            </select>
+          </div>
+          <ConfirmButton message="Ganti template? Perubahan langsung berlaku, termasuk di undangan yang sudah terbit." className="btn-secondary">
+            Simpan template
+          </ConfirmButton>
+        </form>
+        <p className="text-xs text-neutral-500">Coba dulu tanpa mengubah undangan:</p>
+        <div className="flex flex-wrap gap-2">
+          {catalog.filter((t) => t.active).map((t) => (
+            <Link key={t.id} href={`/dashboard/invitations/${invitation.id}/preview?template=${t.id}`} className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm">
+              <span aria-hidden className="inline-flex">{(["dark", "accent", "light"] as const).map((k) => <span key={k} className="h-3 w-3 rounded-full border" style={{ background: t.theme.colors[k] }} />)}</span>
+              {t.name}
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <ContentForm
         invitationId={invitation.id}

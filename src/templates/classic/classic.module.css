@@ -3,14 +3,22 @@
   --brown: #914b29;
   --orange: #e26a2f;
   --blush: #ffebec;
+  --ink: #000;
+  --card: #fff;
+  --cover-bg: #32170a;
+  --on-accent: #fff;
+  --f-script: var(--f-script);
+  --f-serif: var(--f-serif);
+  --f-sans: var(--f-sans);
+  --f-number: var(--f-number);
   --shadow: 7px 6px 9.3px rgb(0 0 0 / 25%);
   width: 100%;
   max-width: 390px;
   min-height: 100dvh;
   margin-inline: auto;
   background: var(--brown);
-  color: #000;
-  font-family: var(--font-cormorant), Georgia, serif;
+  color: var(--ink);
+  font-family: var(--f-serif);
   line-height: normal;
   overflow-wrap: anywhere;
 }
@@ -34,7 +42,7 @@
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: #32170a;
+  background: var(--cover-bg);
   will-change: transform;
 }
 .cover { position: relative; width: 100%; height: 100%; isolation: isolate; }
@@ -48,6 +56,8 @@
   max-width: none;
   height: 66.2%;
   pointer-events: none;
+  background: linear-gradient(to bottom, var(--cover-bg), var(--brown));
+  mask: url(./assets/glow.svg) center / 100% 100% no-repeat;
 }
 .coverScrim { position: absolute; inset: 0; z-index: -2; background: rgb(0 0 0 / 55%); }
 .coverArtwork {
@@ -78,7 +88,7 @@
 .coverCopy { position: absolute; inset: 0; color: var(--blush); text-align: center; }
 .coverCopy > p, .coverCopy h1 { position: absolute; left: 5%; width: 90%; font-weight: 400; }
 .eyebrow { top: 48.06%; font-size: 6.15cqw; text-transform: uppercase; }
-.coverCopy h1 { top: 52.82%; color: #fff; font: 400 14.62cqw/.85 var(--font-yellowtail), cursive; }
+.coverCopy h1 { top: 52.82%; color: #fff; font: 400 14.62cqw/.85 var(--f-script); }
 .recipientLabel { top: 66.21%; font-size: 5.13cqw; }
 .recipient { top: 69.21%; font-size: 6.15cqw; line-height: 1; }
 .coverMessage { top: 74.09%; font-size: 4.62cqw; line-height: 1.17; }
@@ -90,13 +100,13 @@
   height: 6.26%;
   border-radius: 25px;
   background: var(--orange);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 4.62cqw !important;
   font-weight: 700 !important;
   text-transform: uppercase;
 }
 .openButton:hover, .button:hover { filter: brightness(1.08); }
-.musicButton { position: fixed; bottom: max(16px, env(safe-area-inset-bottom)); right: max(16px, calc(50% - 179px)); z-index: 10; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--orange); color: white; box-shadow: var(--shadow); cursor: pointer; }
+.musicButton { position: fixed; bottom: max(16px, env(safe-area-inset-bottom)); right: max(16px, calc(50% - 179px)); z-index: 10; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--orange); color: var(--on-accent); box-shadow: var(--shadow); cursor: pointer; }
 .musicButton:focus-visible { outline: 3px solid var(--brown); outline-offset: 3px; }
 
 .hero { position: relative; min-height: 564px; padding: 150px 20px 0; text-align: center; background: var(--cream); }
@@ -107,16 +117,15 @@
 .heroHouse { top: 223px; }
 .heroKicker, .heroNames, .heroDate, .countdown { position: relative; }
 .heroKicker, .heroDate { font-size: 24px; }
-.heroNames { margin: 12px 0 6px; font: 400 85.5px/74.6px var(--font-yellowtail), cursive; color: var(--brown); }
+.heroNames { margin: 12px 0 6px; font: 400 85.5px/74.6px var(--f-script); color: var(--brown); }
 .countdown { display: flex; justify-content: center; gap: 11px; margin-top: 36px; }
-.countdown > div { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 0 1 72px; aspect-ratio: 1; color: white; font-family: var(--font-poppins), sans-serif; }
-.countdown img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.countdown > div { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 0 1 72px; aspect-ratio: 1; border-radius: 50%; background: var(--orange); color: var(--on-accent); font-family: var(--f-number); }
 .countdown strong { position: relative; font-size: 26px; line-height: 1.15; }
 .countdown span { position: relative; font-size: 17px; font-weight: 500; line-height: 1.15; }
 
 .quote { position: relative; min-height: 626px; padding: 174px 0 100px; overflow: clip; }
 .quote > .photo { object-position: bottom; }
-.quoteTopCurve, .quoteBottomCurve { position: absolute; left: calc(50% - 320.5px); width: 641px; max-width: none; height: 252px; pointer-events: none; }
+.quoteTopCurve, .quoteBottomCurve { position: absolute; left: calc(50% - 320.5px); width: 641px; max-width: none; height: 252px; pointer-events: none; background: var(--cream); mask: url(./assets/curve.svg) center / 100% 100% no-repeat; }
 .quoteTopCurve { top: -142px; }
 .quoteBottomCurve { bottom: -210px; }
 .quoteHouse { top: -341px; }
@@ -127,7 +136,7 @@
 .quoteLeavesBottom { bottom: 84px; right: 21px; }
 
 .couple { padding: 13px 20px 48px; background: var(--cream); text-align: center; }
-.couple h2, .person h3 { font: 400 28.5px/1.1 var(--font-yellowtail), cursive; color: var(--orange); }
+.couple h2, .person h3 { font: 400 28.5px/1.1 var(--f-script); color: var(--orange); }
 .coupleIntro { max-width: 292px; margin: 20px auto 34px; font-size: 14px; }
 .portrait { position: relative; width: min(303px, 100%); aspect-ratio: 303 / 409; margin: 0 auto 24px; }
 .archFrame { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -135,21 +144,21 @@
 .portraitLeaves { position: absolute; bottom: 24px; left: -48px; width: 262px; height: 175px; max-width: none; transform: rotate(94.15deg); pointer-events: none; }
 .person p { margin: 8px auto 0; max-width: 292px; font-size: 14px; }
 .person a { display: inline-block; margin-top: 8px; font-size: 14px; text-decoration: underline; }
-.ampersand { margin: 24px 0; font: 400 57px/.85 var(--font-yellowtail), cursive; color: var(--orange); }
+.ampersand { margin: 24px 0; font: 400 57px/.85 var(--f-script); color: var(--orange); }
 
 .events { position: relative; padding: 210px 0 52px; text-align: center; }
 .eventPattern { top: 0; left: calc(50% - 279.5px); width: 559px; height: 233px; }
 .events > h2, .gallerySection > h2 { position: relative; color: white; font-size: 36px; font-weight: 700; }
 .eventIntro { position: relative; width: min(304px, calc(100% - 64px)); margin: 16px auto 34px; color: var(--blush); font-size: 18px; }
-.eventCard { position: relative; width: min(304px, calc(100% - 64px)); min-height: 247px; margin: 0 auto 42px; padding: 10px 18px 22px; border-radius: 29px; background: white; box-shadow: var(--shadow); }
+.eventCard { position: relative; width: min(304px, calc(100% - 64px)); min-height: 247px; margin: 0 auto 42px; padding: 10px 18px 22px; border-radius: 29px; background: var(--card); box-shadow: var(--shadow); }
 .eventCard:last-child { margin-bottom: 0; }
 .eventFlowers { position: absolute; top: -49px; right: -29px; width: 128px; height: 128px; pointer-events: none; }
 .eventCard h3 { position: relative; color: var(--orange); font-size: 36px; font-weight: 700; }
 .eventDate { margin: 12px 0 8px; font-size: 20px; }
 .eventVenue { font-size: 20px; font-weight: 600; }
 .eventAddress { margin: 4px 0 10px; font-size: 13px; font-weight: 600; }
-.eventTime { margin-bottom: 14px; font: 400 15px/1.4 var(--font-montserrat), sans-serif; }
-.button { display: inline-flex; align-items: center; justify-content: center; min-width: 135px; min-height: 31px; max-width: 100%; padding: 4px 14px; border: 0; border-radius: 12px; background: var(--orange); color: white; font-size: 18px !important; font-weight: 700 !important; text-decoration: none; }
+.eventTime { margin-bottom: 14px; font: 400 15px/1.4 var(--f-sans); }
+.button { display: inline-flex; align-items: center; justify-content: center; min-width: 135px; min-height: 31px; max-width: 100%; padding: 4px 14px; border: 0; border-radius: 12px; background: var(--orange); color: var(--on-accent); font-size: 18px !important; font-weight: 700 !important; text-decoration: none; }
 .locations { padding: 20px 0 68px; text-align: center; }
 .location { width: min(304px, calc(100% - 64px)); margin: 0 auto 40px; color: var(--blush); }
 .location:last-child { margin-bottom: 0; }
@@ -164,27 +173,27 @@
 .galleryPhoto { position: relative; flex: 0 0 min(300px, 100%); height: 386px; }
 .rsvpSection { padding: 0 0 72px; }
 .rsvpIntro { width: min(304px, calc(100% - 64px)); margin: 0 auto 32px; text-align: center; color: #d9d9d9; font-size: 18px; }
-.rsvpCard { width: min(304px, calc(100% - 64px)); min-height: 350px; margin: 0 auto; padding: 23px 24px; border-radius: 29px; background: white; box-shadow: var(--shadow); text-align: center; }
+.rsvpCard { width: min(304px, calc(100% - 64px)); min-height: 350px; margin: 0 auto; padding: 23px 24px; border-radius: 29px; background: var(--card); box-shadow: var(--shadow); text-align: center; }
 .rsvpCard h2, .giftCard h2 { color: var(--orange); font-size: 24px; font-weight: 700; }
 .rsvpCard > p { margin-top: 36px; font-size: 18px; }
 .rsvpForm { display: grid; gap: 12px; margin-top: 20px; }
-.rsvpForm label { display: grid; gap: 4px; text-align: left; font: 400 12px/1.4 var(--font-montserrat), sans-serif; }
-.rsvpForm :is(input, select, textarea) { width: 100%; min-width: 0; padding: 6px 8px; border: 1px solid rgb(0 0 0 / 35%); border-radius: 8px; background: #f9f9f9; color: #000; font: 400 12px/1.4 var(--font-montserrat), sans-serif; }
+.rsvpForm label { display: grid; gap: 4px; text-align: left; font: 400 12px/1.4 var(--f-sans); }
+.rsvpForm :is(input, select, textarea) { width: 100%; min-width: 0; padding: 6px 8px; border: 1px solid rgb(0 0 0 / 35%); border-radius: 8px; background: #f9f9f9; color: #111; font: 400 12px/1.4 var(--f-sans); }
 .rsvpForm textarea { resize: vertical; min-height: 92px; }
-.rsvpForm .button { justify-self: center; font-family: var(--font-cormorant), Georgia, serif; }
+.rsvpForm .button { justify-self: center; font-family: var(--f-serif); }
 .formStatus { color: #b42318; font-size: 15px; }
 .formStatus[data-ok="true"] { color: #166534; }
 .wishes { display: grid; gap: 22px; width: min(304px, calc(100% - 64px)); max-height: 605px; overflow-y: auto; margin: 40px auto 0; padding: 0 10px 12px 0; }
-.wishes article { height: 99px; padding: 15px 21px; border-radius: 17px; background: white; box-shadow: var(--shadow); overflow: hidden; }
+.wishes article { height: 99px; padding: 15px 21px; border-radius: 17px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
 .wishes h3 { font-size: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wishes article p { margin-top: 6px; font-size: 15px; font-weight: 500; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .wishSentinel { height: 1px; }
 .emptyWishes { color: var(--blush); text-align: center; }
 .gifts { padding: 0 0 150px; }
-.giftCard { width: min(304px, calc(100% - 64px)); min-height: 279px; margin: 0 auto; padding: 20px 22px; border-radius: 29px; background: white; box-shadow: var(--shadow); text-align: center; }
+.giftCard { width: min(304px, calc(100% - 64px)); min-height: 279px; margin: 0 auto; padding: 20px 22px; border-radius: 29px; background: var(--card); box-shadow: var(--shadow); text-align: center; }
 .giftCard > p { margin-top: 12px; font-size: 14px; font-weight: 500; }
 .giftAccounts { margin-top: 24px; }
-.giftAccount + .giftAccount { margin-top: 24px; padding-top: 24px; border-top: 1px solid rgb(145 75 41 / 20%); }
+.giftAccount + .giftAccount { margin-top: 24px; padding-top: 24px; border-top: 1px solid color-mix(in srgb, var(--brown) 20%, transparent); }
 .giftCard .bankName { font-size: 20px; }
 .accountNumber { display: block; margin-top: 8px; font: 600 20px/1.5 var(--font-inter), sans-serif; font-variant-numeric: lining-nums tabular-nums; letter-spacing: .025em; overflow-wrap: anywhere; }
 .giftCard .accountName { margin-top: 4px; font-size: 13px; }
@@ -196,3 +205,12 @@
   .countdown strong { font-size: 23px; }
   .countdown span { font-size: 14px; }
 }
+
+/* Theme ornaments: "minang" shows everything; "floral" drops Minang motifs; "clean" drops all illustrations. */
+.shell:not([data-ornament="minang"]) :is(.heroPattern, .eventPattern, .heroHouse, .quoteHouse) { display: none; }
+.shell[data-ornament="clean"] :is(.coverBouquet, .portraitLeaves, .eventFlowers, .quoteLeavesTop, .quoteLeavesBottom) { display: none; }
+.shell:not([data-ornament="minang"]) .hero { padding-top: 96px; }
+.shell:not([data-ornament="minang"]) .events { padding-top: 84px; }
+.shell:not([data-ornament="minang"]) .heroKicker { letter-spacing: .3em; font-size: 16px; }
+.shell:not([data-ornament="minang"]) .heroKicker::after { content: ""; display: block; width: 64px; height: 1px; margin: 14px auto 0; background: var(--orange); }
+.shell[data-ornament="clean"] :is(.eventCard, .rsvpCard, .giftCard) { border-top: 4px solid var(--orange); }

@@ -2,6 +2,7 @@ import Image from "next/image";
 import { CopyButton } from "@/components/CopyButton";
 import { formatEventDate, formatEventTime, zonedTimeToUtc } from "@/lib/time";
 import type { TemplateProps } from "../types";
+import { themeStyle } from "../themes";
 import { Countdown } from "./Countdown";
 import { CoverGate } from "./CoverGate";
 import { Gallery } from "./Gallery";
@@ -12,7 +13,6 @@ import house from "./assets/rumah-gadang.png";
 import leaves from "./assets/gold-leaves.png";
 import flowers from "./assets/flowers.png";
 import arch from "./assets/arch-frame.svg";
-import curve from "./assets/curve.svg";
 
 type Content = TemplateProps["content"];
 
@@ -67,13 +67,16 @@ function Location({ event }: { event: Content["akad"] }) {
   );
 }
 
-export function ClassicTemplate({ slug, content, guest, token, preview }: TemplateProps) {
+export function ClassicTemplate({ slug, content, guest, token, preview, theme }: TemplateProps) {
   const coupleName = `${content.bride.nickname} & ${content.groom.nickname}`;
   const guestName = guest ? [guest.name, guest.partnerName].filter(Boolean).join(" & ") : (content.recipientName || null);
   return (
     <CoverGate
       coupleName={coupleName}
-      title={content.coverTitle || "Maimbau Baralek"}
+      title={content.coverTitle || theme.coverTitle}
+      themeId={theme.id}
+      ornament={theme.ornament}
+      style={themeStyle(theme) as React.CSSProperties}
       guestName={guestName}
       musicUrl={content.musicUrl}
       coverImage={<Image src={content.coverImageUrl} alt="" fill priority sizes="(max-width: 390px) 100vw, 390px" className={styles.photo} />}
@@ -92,7 +95,7 @@ export function ClassicTemplate({ slug, content, guest, token, preview }: Templa
         {content.quote.text && (
           <section className={styles.quote} data-section="quote">
             <Image src={content.quote.imageUrl || content.coverImageUrl} alt="" fill sizes="390px" className={styles.photo} />
-            <img className={styles.quoteTopCurve} src={curve.src} alt="" />
+            <span className={styles.quoteTopCurve} aria-hidden />
             <img className={styles.quoteHouse} src={house.src} alt="" />
             <blockquote className={styles.quoteCard}>
               <p>“{content.quote.text}”</p>
@@ -100,13 +103,13 @@ export function ClassicTemplate({ slug, content, guest, token, preview }: Templa
             </blockquote>
             <img className={styles.quoteLeavesTop} src={leaves.src} alt="" />
             <img className={styles.quoteLeavesBottom} src={leaves.src} alt="" />
-            <img className={styles.quoteBottomCurve} src={curve.src} alt="" />
+            <span className={styles.quoteBottomCurve} aria-hidden />
           </section>
         )}
 
         <section className={styles.couple} data-section="couple">
-          <h2>Assalamualaikum wr. wb.</h2>
-          <p className={styles.coupleIntro}>Dengan memohon rahmat dan ridho Allah SWT, kami dengan penuh kebahagiaan mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada acara pernikahan kami.</p>
+          <h2>{theme.greeting}</h2>
+          <p className={styles.coupleIntro}>{theme.intro}</p>
           <Person person={content.bride} role="Putri" />
           <p className={styles.ampersand}>&amp;</p>
           <Person person={content.groom} role="Putra" />

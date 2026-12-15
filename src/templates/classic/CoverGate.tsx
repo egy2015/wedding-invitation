@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./classic.module.css";
 import bouquet from "./assets/bouquet.png";
-import glow from "./assets/glow.svg";
 
 type Props = {
   coupleName: string;
@@ -12,10 +11,13 @@ type Props = {
   coverImage: React.ReactNode;
   portraitImage: React.ReactNode;
   musicUrl: string;
+  themeId: string;
+  ornament: string;
+  style: React.CSSProperties;
   children: React.ReactNode;
 };
 
-export function CoverGate({ coupleName, title, guestName, coverImage, portraitImage, musicUrl, children }: Props) {
+export function CoverGate({ coupleName, title, guestName, coverImage, portraitImage, musicUrl, themeId, ornament, style, children }: Props) {
   const [opening, setOpening] = useState(false);
   const [opened, setOpened] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -74,12 +76,12 @@ export function CoverGate({ coupleName, title, guestName, coverImage, portraitIm
   }
 
   return (
-    <div className={styles.shell} data-template="classic">
+    <div className={styles.shell} data-template={themeId} data-ornament={ornament} style={style}>
       {!opened && (
         <section ref={coverRef} className={styles.coverOverlay} data-cover aria-labelledby="couple-name">
           <div className={styles.cover}>
             <div className={styles.coverBackground}>{coverImage}</div>
-            <img className={styles.coverGlow} src={glow.src} alt="" />
+            <div className={styles.coverGlow} />
             <div className={styles.coverScrim} />
             <div className={styles.coverArtwork}>
               <div className={styles.coverPortrait}>{portraitImage}</div>

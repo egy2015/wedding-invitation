@@ -2,12 +2,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getOwnedInvitation } from "@/features/invitations/queries";
 import { getTemplate } from "@/templates";
+import { resolveTheme } from "@/lib/template-catalog";
 
-export default async function PreviewPage({ params }: { params: Promise<{ invitationId: string }> }) {
+type Props = { params: Promise<{ invitationId: string }>; searchParams: Promise<{ template?: string | string[] }> };
+
+export default async function PreviewPage({ params, searchParams }: Props) {
   const { invitationId } = await params;
   const invitation = await getOwnedInvitation(invitationId);
-  const template = getTemplate(invitation.templateId);
-  if (!template) notFound();
+  // ?template=<id> previews the draft in another template without changing the invitation.
+  const requested = (await searchParams).template;
+  const templateId = typeof requested === "string" && getTemplate(requested) ? requested : invitation.templateId;
+  const template = getTemplate(templateId);
+  const theme = await resolveTheme(templateId);
+  if (!template || !theme) notFound();
 
   if (!invitation.draftContent) {
     return (
@@ -22,7 +29,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ invita
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-neutral-600">Preview draft (belum tentu sama dengan versi publik).</p>
+      <p className="text-sm text-neutral-600">Preview draft dengan template <b>{theme.name}</b> (belum tentu sama dengan versi publik).</p>
       <div className="overflow-hidden rounded-xl border">
         <template.Component
           slug={invitation.slug}
@@ -30,6 +37,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ invita
           guest={null}
           token={null}
           preview
+          theme={theme}
         />
       </div>
     </div>

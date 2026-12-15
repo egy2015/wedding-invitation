@@ -104,3 +104,17 @@ Konteks / Keputusan / Konsekuensi
 **Konteks**: Cover Figma berisi foto pasangan dalam heksagon dan judul "MAIMBAU BARALEK" (khas Minang).
 **Keputusan**: Keduanya jadi field konten opsional (`coverPortraitUrl`, `coverTitle`) dengan `.default("")`. Template jatuh ke `coverImageUrl` dan "Maimbau Baralek" jika kosong. Hanya bouquet dan glow yang menjadi aset statis template (`src/templates/classic/assets/`).
 **Konsekuensi**: Tidak perlu migrasi DB (konten berupa jsonb). Draft lama tetap valid. `templateVersion` tidak dinaikkan karena belum ada undangan yang di-publish.
+
+## 003. Lepas dari Supabase/Turso: self-hosted di server RibuRupa + 7 template dari CMS (2026-12-16, claude)
+
+**Konteks**: Pemilik meminta 7 template yang bisa diatur dari CMS RibuRupa dan akses data dipindah ke server RibuRupa (laptop server). Saat dikerjakan, project Supabase sudah hilang (DNS `*.supabase.co` proyek tidak resolve), sehingga login magic link dan foto/lagu di produksi tidak berfungsi.
+**Keputusan**:
+- Data Turso diimpor ke SQLite lokal (`scripts/import-hosted.ts`). `owner_id` berubah dari UUID Supabase menjadi email admin.
+- Auth diganti magic link sendiri lewat email webhook RibuRupa.
+- Storage diganti file lokal (`data/assets`). Foto undangan dipulihkan dari `prototype/assets` (`scripts/restore-assets.ts`). Lagu hilang dan harus diunggah ulang oleh pemilik.
+- Template: satu layout + 7 tema. CMS hanya mengatur metadata/warna, id template tetap di kode.
+- Satu koneksi libsql per proses (lewat `globalThis`). Backup lewat endpoint snapshot, tidak boleh membuka file live dari proses lain.
+**Konsekuensi**:
+- Dependensi `@supabase/*` dan Vercel dihapus, dan `TURSO_*` hanya dipakai skrip impor.
+- Ganti template langsung berlaku di undangan terbit (tanpa versi).
+- Ditemukan dan diperbaiki: `better-sqlite3` + libsql dalam satu proses menghapus WAL milik libsql (SQLITE_IOERR); perbandingan `Date` di `where` Drizzle tidak andal pada build produksi, sehingga sekarang memakai milidetik eksplisit.

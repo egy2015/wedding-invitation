@@ -5,15 +5,6 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { connectDatabase } from "./client.ts";
 
-test("Vercel requires remote credentials; remote URL cannot bypass private local file checks", async () => {
-  await assert.rejects(() => connectDatabase({ VERCEL: "1" }), /wajib/);
-  for (const url of ["file:public/leaked.sqlite", "http://database.test", "https://user:pass@database.test"]) {
-    await assert.rejects(() => connectDatabase({ TURSO_DATABASE_URL: url, TURSO_AUTH_TOKEN: "test-only" }));
-  }
-  await assert.rejects(() => connectDatabase({ TURSO_DATABASE_URL: "libsql://database.test" }));
-  await assert.rejects(() => connectDatabase({ TURSO_AUTH_TOKEN: "test-only" }));
-});
-
 test("local libSQL preserves private files and enforces foreign keys inside transactions", async (t) => {
   const directory = mkdtempSync(join(tmpdir(), "libsql-test-"));
   const filename = join(directory, "test.sqlite");

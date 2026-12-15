@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { requireUser } from "@/lib/auth";
+import { db } from "@/db";
+import { deleteSession } from "@/db/sessions";
+import { requireUser, SESSION_COOKIE } from "@/lib/auth";
 import { isAdminEmail } from "@/lib/access-policy";
-import { createSupabaseServerClient } from "@/lib/supabase";
 
 export const metadata: Metadata = { robots: { index: false } };
 
 async function signOutAction() {
   "use server";
-  const supabase = await createSupabaseServerClient();
-  await supabase.auth.signOut();
+  const store = await cookies();
+  const token = store.get(SESSION_COOKIE)?.value;
+  if (token) await deleteSession(db, token);
+  store.delete(SESSION_COOKIE);
   redirect("/login");
 }
 

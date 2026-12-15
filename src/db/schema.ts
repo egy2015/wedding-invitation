@@ -10,7 +10,8 @@ const timestamps = {
 
 export const invitations = sqliteTable("invitations", {
   id: text("id").primaryKey().$defaultFn(randomUUID),
-  // Supabase Auth verifies this UUID; authorization remains an application boundary.
+  // Normalized email of the owning admin (older rows held a Supabase user UUID, migrated by
+  // scripts/import-hosted.ts). Authorization remains an application boundary.
   ownerId: text("owner_id").notNull(),
   templateId: text("template_id").notNull(),
   templateVersion: integer("template_version").notNull(),
@@ -66,3 +67,19 @@ export const rsvps = sqliteTable("rsvps", {
   check("rsvps_wish_length", sql`length(${t.wish}) <= 500`),
   check("rsvps_visibility", sql`${t.isWishVisible} in (0, 1)`),
 ]);
+
+// Magic-link login (replaces Supabase Auth). Only SHA-256 hashes of tokens are stored.
+export const loginTokens = sqliteTable("login_tokens", {
+  tokenHash: text("token_hash").primaryKey(),
+  email: text("email").notNull(),
+  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  usedAt: integer("used_at", { mode: "timestamp_ms" }),
+  createdAt: timestamps.createdAt,
+}, (t) => [index("login_tokens_email_idx").on(t.email, t.createdAt)]);
+
+export const sessions = sqliteTable("sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  email: text("email").notNull(),
+  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  createdAt: timestamps.createdAt,
+}, (t) => [index("sessions_email_idx").on(t.email)]);

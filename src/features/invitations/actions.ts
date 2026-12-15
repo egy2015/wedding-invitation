@@ -83,3 +83,15 @@ export async function deleteInvitationAction(invitationId: string) {
   updateTag(invitationTag(invitation.slug));
   redirect("/dashboard/invitations");
 }
+
+/** Switching template applies immediately, including to a published invitation. */
+export async function changeTemplateAction(invitationId: string, formData: FormData) {
+  const invitation = await getOwnedInvitation(invitationId);
+  const parsed = createSchema.shape.templateId.safeParse(formData.get("templateId"));
+  if (!parsed.success) return;
+  await db.update(invitations)
+    .set({ templateId: parsed.data, templateVersion: templates[parsed.data].version })
+    .where(eq(invitations.id, invitation.id));
+  updateTag(invitationTag(invitation.slug));
+  revalidatePath(`/dashboard/invitations/${invitation.id}`, "layout");
+}
