@@ -40,11 +40,16 @@ export async function consumeLoginToken(db: Database, token: string, now = Date.
     .where(and(eq(loginTokens.tokenHash, hashToken(token)), isNull(loginTokens.usedAt), after(loginTokens.expiresAt, now)))
     .returning({ email: loginTokens.email });
   if (!row) return null;
+  return { session: await openSession(db, row.email, now), email: row.email };
+}
+
+/** New 30-day session for an already verified email (magic link or Google). Returns the cookie value. */
+export async function openSession(db: Database, rawEmail: string, now = Date.now()) {
   const session = newToken();
   await db.insert(sessions).values({
-    tokenHash: hashToken(session), email: row.email, createdAt: new Date(now), expiresAt: new Date(now + SESSION_DAYS * 86_400_000),
+    tokenHash: hashToken(session), email: normalizeEmail(rawEmail), createdAt: new Date(now), expiresAt: new Date(now + SESSION_DAYS * 86_400_000),
   });
-  return { session, email: row.email };
+  return session;
 }
 
 export async function sessionEmail(db: Database, token: string, now = Date.now()) {
