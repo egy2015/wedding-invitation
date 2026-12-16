@@ -250,6 +250,10 @@ export function ContentForm({ invitationId, initial, timezones, action }: Props)
         {galleryError && <p role="alert" className="text-sm text-red-700">{galleryError}</p>}
       </Section>
 
+      <Section title="Momen (opsional)">
+        <Field name="momenUrl" label="Link Momen" type="url" defaultValue={initial?.momenUrl} hint="Contoh: https://momen.riburupa.com/gaby-afdhal. Buat acaranya di CMS RibuRupa → Momen. Kosongkan bila tidak dipakai." />
+      </Section>
+
       <Section title="Tanda Kasih">
         <label htmlFor="gifts" className="label">
           Satu rekening per baris: Bank | Nomor Rekening | Atas Nama

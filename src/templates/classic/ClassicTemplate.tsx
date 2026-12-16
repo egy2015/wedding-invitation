@@ -136,6 +136,17 @@ export function ClassicTemplate({ slug, content, guest, token, preview, theme, s
           </section>
         )}
 
+        {content.momenUrl && (
+          <section className={styles.momen} data-section="momen">
+            <h2>Bagikan Momen</h2>
+            <p>Abadikan momen di acara kami dengan bingkai khusus. Fotomu langsung masuk ke galeri bersama.</p>
+            <div className={styles.momenActions}>
+              <a className={styles.button} href={content.momenUrl} target="_blank" rel="noreferrer">Buka Kamera</a>
+              <a className={styles.button} href={`${content.momenUrl}#galeri`} target="_blank" rel="noreferrer">Lihat Galeri</a>
+            </div>
+          </section>
+        )}
+
         <section className={styles.rsvpSection} data-section="rsvp">
           <p className={styles.rsvpIntro}>Kami mohon kesediaan Bapak/Ibu/Saudara/i untuk mengisi konfirmasi kehadiran di bawah ini.</p>
           <RsvpSection slug={slug} token={token} guest={guest} preview={preview} />

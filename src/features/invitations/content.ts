@@ -49,6 +49,8 @@ export const contentSchema = z.object({
   akad: event,
   resepsi: event,
   galleryUrls: z.array(asset).max(30, "Maksimal 30 foto"),
+  // Link Momen (momen.riburupa.com/<acara>): guests share photos with the event frame.
+  momenUrl: optionalHttpsUrl.default(""),
   gifts: z
     .array(z.object({ bank: required(50), accountNumber: required(40), accountName: required(100) }))
     .max(5, "Maksimal 5 rekening"),
