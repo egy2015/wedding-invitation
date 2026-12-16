@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
 import { invitationStaff } from "@/db/schema";
-import { isAdminEmail, normalizeEmail } from "@/lib/access-policy";
+import { normalizeEmail } from "@/lib/access-policy";
+import { adminRole } from "@/db/access";
 import type { FormState } from "./actions";
 import { getOwnedInvitation } from "./queries";
 
@@ -13,7 +14,7 @@ export async function addStaffAction(invitationId: string, _previous: FormState,
   const invitation = await getOwnedInvitation(invitationId);
   const email = z.email().max(254).safeParse(normalizeEmail(String(form.get("email") ?? "")));
   if (!email.success) return { ok: false, errors: ["Email tidak valid."] };
-  if (isAdminEmail(email.data)) return { ok: false, errors: ["Admin sudah memiliki akses undangan ini."] };
+  if ((await adminRole(db, email.data))?.allInvitations) return { ok: false, errors: ["Admin ini sudah memiliki akses ke semua undangan."] };
   await db.insert(invitationStaff).values({ invitationId: invitation.id, email: email.data }).onConflictDoNothing();
   revalidatePath(`/dashboard/invitations/${invitation.id}/staff`);
   return { ok: true, errors: [] };

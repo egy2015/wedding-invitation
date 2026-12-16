@@ -83,3 +83,24 @@ export const sessions = sqliteTable("sessions", {
   expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
   createdAt: timestamps.createdAt,
 }, (t) => [index("sessions_email_idx").on(t.email)]);
+
+// Extra admins assigned from the dashboard. The super admin is ADMIN_EMAIL (env) and is never
+// stored here, so nobody can remove or downgrade it from the web.
+export const admins = sqliteTable("admins", {
+  email: text("email").primaryKey(),
+  allInvitations: integer("all_invitations", { mode: "boolean" }).notNull().default(false),
+  canManageAdmins: integer("can_manage_admins", { mode: "boolean" }).notNull().default(false),
+  createdBy: text("created_by").notNull(),
+  ...timestamps,
+}, (t) => [
+  check("admins_normalized_email", sql`${t.email} = lower(trim(${t.email})) and length(${t.email}) between 3 and 254`),
+]);
+
+/** Invitations an admin without allInvitations may manage. */
+export const adminInvitations = sqliteTable("admin_invitations", {
+  email: text("email").notNull().references(() => admins.email, { onDelete: "cascade", onUpdate: "cascade" }),
+  invitationId: text("invitation_id").notNull().references(() => invitations.id, { onDelete: "cascade" }),
+}, (t) => [
+  primaryKey({ columns: [t.email, t.invitationId] }),
+  index("admin_invitations_invitation_idx").on(t.invitationId),
+]);

@@ -2,9 +2,8 @@ import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { db } from "@/db";
-import { hasDashboardAccess } from "@/db/access";
+import { adminRole, hasDashboardAccess } from "@/db/access";
 import { sessionEmail } from "@/db/sessions";
-import { isAdminEmail } from "./access-policy";
 
 export const SESSION_COOKIE = "inv_session";
 
@@ -19,8 +18,17 @@ export const requireUser = cache(async () => {
   return { id: email, email };
 });
 
-export async function requireAdmin() {
+/** Admin (super admin ADMIN_EMAIL or an assigned admin), with its role. */
+export const requireAdmin = cache(async () => {
   const user = await requireUser();
-  if (!isAdminEmail(user.email)) notFound();
+  const role = await adminRole(db, user.email);
+  if (!role) notFound();
+  return { ...user, role };
+});
+
+/** Admin allowed to add, change, and remove other admins. */
+export async function requireAdminManager() {
+  const user = await requireAdmin();
+  if (!user.role.canManageAdmins) notFound();
   return user;
 }

@@ -1,34 +1,35 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, exists } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
 import { db } from "@/db";
-import { invitations } from "@/db/schema";
+import { adminInvitations, invitations } from "@/db/schema";
+import { canManageInvitation } from "@/db/access";
 import { requireAdmin } from "@/lib/auth";
 import { isPublicInvitationSlug } from "@/lib/invitation-url";
 
 export const invitationTag = (slug: string) => `invitation:${slug}`;
 
-/** Ownership boundary for every dashboard read and mutation on an invitation. */
+/** Admin boundary for every dashboard read and mutation on an invitation (all, or granted ones). */
 export const getOwnedInvitation = cache(async (invitationId: string) => {
   const user = await requireAdmin();
   if (!z.uuid().safeParse(invitationId).success) notFound();
+  if (!await canManageInvitation(db, user.email, user.role, invitationId)) notFound();
 
-  const [invitation] = await db
-    .select()
-    .from(invitations)
-    .where(and(eq(invitations.id, invitationId), eq(invitations.ownerId, user.id)));
+  const [invitation] = await db.select().from(invitations).where(eq(invitations.id, invitationId));
   if (!invitation) notFound();
   return invitation;
 });
 
 export async function listOwnedInvitations() {
   const user = await requireAdmin();
+  const granted = exists(db.select({ x: adminInvitations.email }).from(adminInvitations)
+    .where(and(eq(adminInvitations.invitationId, invitations.id), eq(adminInvitations.email, user.email))));
   return db
     .select()
     .from(invitations)
-    .where(eq(invitations.ownerId, user.id))
+    .where(user.role.allInvitations ? undefined : granted)
     .orderBy(desc(invitations.createdAt));
 }
 

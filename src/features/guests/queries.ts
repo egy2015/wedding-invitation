@@ -3,19 +3,19 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { cache } from "react";
 import { db } from "@/db";
-import { listGuestInvitations } from "@/db/access";
+import { adminRole, canManageInvitation, listGuestInvitations } from "@/db/access";
 import { guests, rsvps } from "@/db/schema";
 import { env } from "@/env";
 import { invitationPath } from "@/lib/invitation-url";
 import { requireUser } from "@/lib/auth";
-import { isAdminEmail } from "@/lib/access-policy";
 
 export const getGuestManagementInvitation = cache(async (invitationId: string) => {
   const user = await requireUser();
   if (!z.uuid().safeParse(invitationId).success) notFound();
   const invitation = (await listGuestInvitations(db, user)).find((item) => item.id === invitationId);
   if (!invitation) notFound();
-  return { ...invitation, canEditInvitation: isAdminEmail(user.email) };
+  const canEditInvitation = await canManageInvitation(db, user.email, await adminRole(db, user.email), invitation.id);
+  return { ...invitation, canEditInvitation };
 });
 
 export const GUEST_PAGE_SIZE = 20;

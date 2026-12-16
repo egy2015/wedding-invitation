@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { db } from "@/db";
+import { adminRole } from "@/db/access";
 import { requireUser } from "@/lib/auth";
-import { isAdminEmail } from "@/lib/access-policy";
 import { listOwnedInvitations } from "@/features/invitations/queries";
 import { env } from "@/env";
 
@@ -9,7 +10,7 @@ const STATUS_LABEL = { draft: "Draft", published: "Published", unpublished: "Unp
 
 export default async function InvitationsPage() {
   const user = await requireUser();
-  if (!isAdminEmail(user.email)) redirect("/dashboard");
+  if (!await adminRole(db, user.email)) redirect("/dashboard");
   const invitations = await listOwnedInvitations();
 
   return (

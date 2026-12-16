@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { deleteSession } from "@/db/sessions";
 import { requireUser, SESSION_COOKIE } from "@/lib/auth";
-import { isAdminEmail } from "@/lib/access-policy";
+import { adminRole } from "@/db/access";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -20,6 +20,7 @@ async function signOutAction() {
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
+  const role = await adminRole(db, user.email);
 
   return (
     <div className="min-h-dvh bg-neutral-50">
@@ -29,7 +30,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
             Kelola Tamu
           </Link>
           <div className="flex items-center gap-3 text-sm">
-            {isAdminEmail(user.email) && <Link href="/dashboard/invitations" className="btn-secondary">Undangan</Link>}
+            {role && <Link href="/dashboard/invitations" className="btn-secondary">Undangan</Link>}
+            {role?.canManageAdmins && <Link href="/dashboard/admins" className="btn-secondary">Admin</Link>}
             <span className="hidden text-neutral-600 sm:inline">{user.email}</span>
             <form action={signOutAction}>
               <button type="submit" className="btn-secondary">

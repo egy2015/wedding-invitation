@@ -118,3 +118,16 @@ Konteks / Keputusan / Konsekuensi
 - Dependensi `@supabase/*` dan Vercel dihapus, dan `TURSO_*` hanya dipakai skrip impor.
 - Ganti template langsung berlaku di undangan terbit (tanpa versi).
 - Ditemukan dan diperbaiki: `better-sqlite3` + libsql dalam satu proses menghapus WAL milik libsql (SQLITE_IOERR); perbandingan `Date` di `where` Drizzle tidak andal pada build produksi, sehingga sekarang memakai milidetik eksplisit.
+
+## 004. Banyak admin dengan cakupan undangan + login Google (2026-12-16, claude)
+
+**Konteks**: Pemilik ingin akun super admin bisa menunjuk admin baru dengan cakupan 1, beberapa, atau semua undangan, termasuk izin mengelola (mencabut) admin lain. Email belum bisa terkirim (SMTP menolak pengirim), sehingga magic link tidak bisa dipakai.
+**Keputusan**:
+- Super admin tetap dari env `ADMIN_EMAIL`.
+- Admin tambahan disimpan di tabel `admins` (`all_invitations`, `can_manage_admins`), dengan cakupan per undangan di `admin_invitations` (cascade).
+- `getOwnedInvitation()` sekarang berarti "admin yang boleh mengelola undangan ini", bukan lagi pemilik `owner_id`. `owner_id` hanya mencatat pembuat.
+- Login Google memakai OAuth client portal RibuRupa. Klaim `id_token` dicek setelah penukaran code di server, tanpa membuat akun RibuRupa.
+**Konsekuensi**:
+- Super admin melihat semua undangan, termasuk yang dibuat admin lain.
+- Admin terbatas otomatis mendapat akses ke undangan yang dia buat.
+- Admin yang boleh kelola admin bisa memberi cakupan "semua" (dianggap orang tepercaya).

@@ -1,15 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { listGuestInvitations } from "@/db/access";
+import { adminRole, listGuestInvitations } from "@/db/access";
 import { requireUser } from "@/lib/auth";
-import { isAdminEmail } from "@/lib/access-policy";
 
 export default async function DashboardPage() {
   const user = await requireUser();
   const invitations = await listGuestInvitations(db, user);
   if (invitations.length === 1) redirect(`/dashboard/invitations/${invitations[0].id}/guests`);
-  if (!invitations.length) redirect(isAdminEmail(user.email) ? "/dashboard/invitations" : "/login");
+  if (!invitations.length) redirect(await adminRole(db, user.email) ? "/dashboard/invitations" : "/login");
 
   return (
     <div className="space-y-4">

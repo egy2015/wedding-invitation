@@ -5,7 +5,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/db";
-import { invitations } from "@/db/schema";
+import { adminInvitations, invitations } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { isPublicInvitationSlug } from "@/lib/invitation-url";
 import { templates, type TemplateId } from "@/templates";
@@ -40,6 +40,8 @@ export async function createInvitationAction(_prev: FormState, formData: FormDat
     .insert(invitations)
     .values({ ownerId: user.id, slug, templateId, templateVersion: templates[templateId].version })
     .returning({ id: invitations.id });
+  // An admin limited to selected invitations automatically manages the ones they create.
+  if (!user.role.allInvitations) await db.insert(adminInvitations).values({ email: user.email, invitationId: created.id });
 
   redirect(`/dashboard/invitations/${created.id}/edit`);
 }
