@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import * as schema from "./schema.ts";
@@ -10,7 +10,7 @@ const { guests, invitations, rsvps } = schema;
 export function savePublicRsvp(db: Database, input: { slug: string; name: string; status: "attending" | "not_attending"; attendanceCount: number; wish: string | null }, visitorToken?: string) {
   return db.transaction(async (tx) => {
     const invitation = await tx.select({ id: invitations.id }).from(invitations)
-      .where(and(eq(invitations.slug, input.slug), eq(invitations.status, "published"))).get();
+      .where(and(eq(invitations.slug, input.slug), eq(invitations.status, "published"), isNull(invitations.archivedAt))).get();
     if (!invitation) return { ok: false as const, message: "Undangan tidak lagi aktif" };
     let guest = visitorToken ? await tx.select().from(guests)
       .where(and(eq(guests.invitationId, invitation.id), eq(guests.shareToken, visitorToken))).get() : undefined;
@@ -35,7 +35,7 @@ export function saveRsvp(db: Database, input: { token: string; status: "attendin
   return db.transaction(async (tx) => {
     const guest = await tx.select({ id: guests.id, allowedGuestCount: guests.allowedGuestCount, slug: invitations.slug })
       .from(guests).innerJoin(invitations, eq(invitations.id, guests.invitationId))
-      .where(and(eq(guests.shareToken, input.token), eq(invitations.status, "published"))).get();
+      .where(and(eq(guests.shareToken, input.token), eq(invitations.status, "published"), isNull(invitations.archivedAt))).get();
     if (!guest) return { ok: false as const, message: "Link undangan tidak valid atau undangan tidak lagi aktif" };
     const attendanceCount = input.status === "attending" ? input.attendanceCount : 0;
     if (input.status === "attending" && (!Number.isInteger(attendanceCount) || attendanceCount < 1 || attendanceCount > guest.allowedGuestCount)) {

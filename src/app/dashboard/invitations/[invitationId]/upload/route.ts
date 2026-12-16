@@ -12,6 +12,7 @@ const fail = (error: string, status = 400) => Response.json({ error }, { status 
 // Owner-only upload of invitation photos and music to local disk (replaces Supabase Storage).
 export async function POST(request: Request, { params }: { params: Promise<{ invitationId: string }> }) {
   const invitation = await getOwnedInvitation((await params).invitationId);
+  if (invitation.archivedAt) return fail("Undangan sudah diarsipkan dan tidak bisa diubah lagi.", 409);
   const form = await request.formData().catch(() => null);
   const file = form?.get("file");
   if (!(file instanceof File)) return fail("File tidak ditemukan.");

@@ -46,8 +46,11 @@ export async function createInvitationAction(_prev: FormState, formData: FormDat
   redirect(`/dashboard/invitations/${created.id}/edit`);
 }
 
+const ARCHIVED = "Undangan sudah diarsipkan (foto & lagu sudah dihapus) dan tidak bisa diubah lagi.";
+
 export async function saveDraftAction(invitationId: string, _prev: FormState, formData: FormData): Promise<FormState> {
   const invitation = await getOwnedInvitation(invitationId);
+  if (invitation.archivedAt) return { ok: false, errors: [ARCHIVED] };
   const parsed = contentSchema.safeParse(contentFromFormData(formData));
   if (!parsed.success) return { ok: false, errors: formatIssues(parsed.error) };
 
@@ -58,6 +61,7 @@ export async function saveDraftAction(invitationId: string, _prev: FormState, fo
 
 export async function publishAction(invitationId: string) {
   const invitation = await getOwnedInvitation(invitationId);
+  if (invitation.archivedAt) return;
   // Re-validate: the schema may have tightened since the draft was saved.
   const content = contentSchema.parse(invitation.draftContent);
 
@@ -72,6 +76,7 @@ export async function publishAction(invitationId: string) {
 
 export async function unpublishAction(invitationId: string) {
   const invitation = await getOwnedInvitation(invitationId);
+  if (invitation.archivedAt) return;
   await db.update(invitations).set({ status: "unpublished" }).where(eq(invitations.id, invitation.id));
 
   updateTag(invitationTag(invitation.slug));
@@ -89,6 +94,7 @@ export async function deleteInvitationAction(invitationId: string) {
 /** Switching template applies immediately, including to a published invitation. */
 export async function changeTemplateAction(invitationId: string, formData: FormData) {
   const invitation = await getOwnedInvitation(invitationId);
+  if (invitation.archivedAt) return;
   const parsed = createSchema.shape.templateId.safeParse(formData.get("templateId"));
   if (!parsed.success) return;
   await db.update(invitations)

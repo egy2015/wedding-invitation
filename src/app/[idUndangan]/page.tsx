@@ -6,6 +6,7 @@ import { getPublishedInvitation } from "@/features/invitations/queries";
 import { formatEventDate } from "@/lib/time";
 import { getTemplate } from "@/templates";
 import { resolveTheme } from "@/lib/template-catalog";
+import { ArchiveView } from "./ArchiveView";
 
 type Props = {
   params: Promise<{ idUndangan: string }>;
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = formatEventDate(resepsi.startsAt, timezone);
   return {
     title, description, robots: { index: false },
-    openGraph: { title, description, images: [coverImageUrl] },
+    openGraph: { title, description, images: [invitation.archiveUrl ?? coverImageUrl] },
   };
 }
 
@@ -32,6 +33,7 @@ export default async function InvitationPage({ params, searchParams }: Props) {
   const template = invitation && getTemplate(invitation.templateId);
   const theme = invitation && await resolveTheme(invitation.templateId);
   if (!invitation || !template || !theme) notFound();
+  if (invitation.archivedAt && invitation.archiveUrl) return <ArchiveView content={invitation.content} archiveUrl={invitation.archiveUrl} theme={theme} />;
   const { to } = await searchParams;
   const token = typeof to === "string" ? to : null;
   const visitorToken = token ?? (await cookies()).get(`rsvp-${idUndangan}`)?.value;

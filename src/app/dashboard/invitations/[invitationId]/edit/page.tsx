@@ -16,6 +16,22 @@ export default async function EditInvitationPage({ params }: { params: Promise<{
   const { invitationId } = await params;
   const invitation = await getOwnedInvitation(invitationId);
   const catalog = await getTemplateCatalog();
+  if (invitation.archivedAt) {
+    return (
+      <div className="space-y-4">
+        <h1 className="text-2xl font-semibold">Undangan Diarsipkan</h1>
+        <p className="text-sm text-neutral-600">
+          /{invitation.slug} diarsipkan pada {invitation.archivedAt.toLocaleDateString("id-ID", { dateStyle: "long" })}, 30 hari setelah acara terakhir.
+          Foto dan lagu sudah dihapus. Link undangan dan link tamu menampilkan halaman arsip. Data tamu, RSVP, dan ucapan tetap tersimpan.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Link href={`/dashboard/invitations/${invitation.id}/guests`} className="btn-secondary">Tamu &amp; Ucapan</Link>
+          <a href={`/${invitation.slug}`} target="_blank" rel="noreferrer" className="btn-secondary">Lihat halaman arsip</a>
+          {invitation.archiveUrl && <a href={invitation.archiveUrl} target="_blank" rel="noreferrer" className="btn-secondary">Unduh screenshot</a>}
+        </div>
+      </div>
+    );
+  }
   const hasUnpublishedChanges =
     JSON.stringify(invitation.draftContent) !== JSON.stringify(invitation.publishedContent);
 

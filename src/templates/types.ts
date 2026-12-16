@@ -20,4 +20,6 @@ export type TemplateProps = {
   preview: boolean;
   /** Resolved theme (code defaults + CMS overrides). */
   theme: Theme;
+  /** Render already opened, without the cover (archive screenshot). */
+  startOpen?: boolean;
 };

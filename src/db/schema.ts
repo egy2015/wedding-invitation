@@ -20,6 +20,9 @@ export const invitations = sqliteTable("invitations", {
   draftContent: text("draft_content", { mode: "json" }).$type<InvitationContent>(),
   publishedContent: text("published_content", { mode: "json" }).$type<InvitationContent>(),
   publishedAt: integer("published_at", { mode: "timestamp_ms" }),
+  // Set 30 days after the last event: photos/music are deleted, one screenshot remains.
+  archivedAt: integer("archived_at", { mode: "timestamp_ms" }),
+  archiveUrl: text("archive_url"),
   ...timestamps,
 }, (t) => [
   index("invitations_owner_id_idx").on(t.ownerId),

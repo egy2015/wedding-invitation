@@ -14,12 +14,13 @@ type Props = {
   themeId: string;
   ornament: string;
   style: React.CSSProperties;
+  startOpen?: boolean;
   children: React.ReactNode;
 };
 
-export function CoverGate({ coupleName, title, guestName, coverImage, portraitImage, musicUrl, themeId, ornament, style, children }: Props) {
-  const [opening, setOpening] = useState(false);
-  const [opened, setOpened] = useState(false);
+export function CoverGate({ coupleName, title, guestName, coverImage, portraitImage, musicUrl, themeId, ornament, style, startOpen = false, children }: Props) {
+  const [opening, setOpening] = useState(startOpen);
+  const [opened, setOpened] = useState(startOpen);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const coverRef = useRef<HTMLElement>(null);

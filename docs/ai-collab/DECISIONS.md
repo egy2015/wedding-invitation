@@ -131,3 +131,16 @@ Konteks / Keputusan / Konsekuensi
 - Super admin melihat semua undangan, termasuk yang dibuat admin lain.
 - Admin terbatas otomatis mendapat akses ke undangan yang dia buat.
 - Admin yang boleh kelola admin bisa memberi cakupan "semua" (dianggap orang tepercaya).
+
+## 005. Arsip otomatis 30 hari setelah acara (2026-12-16, claude)
+
+**Konteks**: Undangan punya masa pakai. Pemilik ingin aset dihapus setelah hari H + 30 hari dan diganti satu screenshot sebagai arsip, dengan halaman arsip publik dan data tamu tetap disimpan.
+**Keputusan**:
+- Hari H = acara terakhir antara akad dan resepsi, termasuk jam selesai, menurut zona waktu acara.
+- Hanya undangan terbit yang diarsipkan.
+- Screenshot diambil di server dengan Chrome headless lewat CDP (Node bawaan, tanpa dependensi), dari halaman render internal tanpa sampul.
+- App menandai arsip lebih dulu, lalu menghapus file. File yang masih dirujuk undangan lain tidak dihapus.
+- Cron berjalan setelah backup harian, sehingga file asli masih ada di backup 30 hari.
+**Konsekuensi**:
+- Arsip tidak bisa dibatalkan dari dashboard: edit, publish, ganti template, dan unggah ditolak.
+- Pemulihan hanya dari backup.

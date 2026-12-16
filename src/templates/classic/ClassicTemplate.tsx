@@ -67,7 +67,7 @@ function Location({ event }: { event: Content["akad"] }) {
   );
 }
 
-export function ClassicTemplate({ slug, content, guest, token, preview, theme }: TemplateProps) {
+export function ClassicTemplate({ slug, content, guest, token, preview, theme, startOpen }: TemplateProps) {
   const coupleName = `${content.bride.nickname} & ${content.groom.nickname}`;
   const guestName = guest ? [guest.name, guest.partnerName].filter(Boolean).join(" & ") : (content.recipientName || null);
   return (
@@ -75,6 +75,7 @@ export function ClassicTemplate({ slug, content, guest, token, preview, theme }:
       coupleName={coupleName}
       title={content.coverTitle || theme.coverTitle}
       themeId={theme.id}
+      startOpen={startOpen}
       ornament={theme.ornament}
       style={themeStyle(theme) as React.CSSProperties}
       guestName={guestName}

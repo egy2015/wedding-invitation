@@ -37,7 +37,7 @@ export default async function InvitationsPage() {
                 <div>
                   <p className="font-medium">{couple}</p>
                   <p className="text-sm text-neutral-600">
-                    /{inv.slug} · {STATUS_LABEL[inv.status]}
+                    /{inv.slug} · {inv.archivedAt ? "Diarsipkan" : STATUS_LABEL[inv.status]}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">

@@ -44,12 +44,14 @@ export function getPublishedInvitation(slug: string) {
           slug: invitations.slug,
           templateId: invitations.templateId,
           content: invitations.publishedContent,
+          archivedAt: invitations.archivedAt,
+          archiveUrl: invitations.archiveUrl,
         })
         .from(invitations)
         .where(and(eq(invitations.slug, slug), eq(invitations.status, "published")));
       return row?.content ? { ...row, content: row.content } : null;
     },
-    ["published-invitation-libsql", slug],
+    ["published-invitation-libsql-v2", slug],
     { tags: [invitationTag(slug)] },
   )();
 }
