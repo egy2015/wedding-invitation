@@ -1,10 +1,14 @@
-// Draft demo invitation per template (slug contoh-<template>), fictional couples and generated
-// gradient images (no real photos). Draft only: visible to admins through Preview.
+// Draft demo invitation per template (slug contoh-<template>), fictional couples and placeholder
+// images (no real photos): flat illustrations from PLACEHOLDER_DIR (scripts/placeholder-art.py +
+// render-placeholders.sh, <dir>/<theme>/<name>.png) when given, otherwise generated gradients.
+// Draft only: visible to admins through Preview.
 // Skips slugs that already exist, so it is safe to run again.
 //
 // Run ONLY while the app is stopped (libsql in the server does not share locks):
 //   APP_ENV_FILE=.env.production.local SQLITE_PATH=data/wedding.sqlite ASSETS_DIR=data/assets node scripts/seed-templates.ts
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { deflateSync } from "node:zlib";
 import { drizzle } from "drizzle-orm/libsql";
 import { migrate } from "drizzle-orm/libsql/migrator";
@@ -74,8 +78,12 @@ try {
     if ((await client.execute({ sql: "SELECT 1 FROM invitations WHERE slug = ?", args: [slug] })).rows.length) continue;
     const c = couples[theme.id];
     const { dark, light, accent, soft } = theme.colors;
-    const image = (name: string, w: number, h: number, top: string, bottom: string) =>
-      saveAsset(assetsDir, slug, ["foto", `${name}.png`], gradientPng(w, h, top, bottom, light));
+    const art = (name: string) => process.env.PLACEHOLDER_DIR && join(process.env.PLACEHOLDER_DIR, theme.id, `${name}.png`);
+    const image = (name: string, w: number, h: number, top: string, bottom: string) => {
+      const file = art(name);
+      const bytes = file && existsSync(file) ? readFileSync(file) : gradientPng(w, h, top, bottom, light);
+      return saveAsset(assetsDir, slug, ["foto", `${name}.png`], bytes);
+    };
     const day = String(10 + index).padStart(2, "0");
     const content = contentSchema.parse({
       timezone: c.tz,
