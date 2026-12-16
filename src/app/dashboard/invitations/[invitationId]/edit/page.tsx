@@ -71,10 +71,12 @@ export default async function EditInvitationPage({ params }: { params: Promise<{
 
       <section className="space-y-3 rounded-lg border bg-white p-4">
         <h2 className="font-semibold">Template</h2>
+        <p className="text-sm text-neutral-600">Template sekarang: <b>{catalog.find((t) => t.id === invitation.templateId)?.name ?? invitation.templateId}</b></p>
         <form action={changeTemplateAction.bind(null, invitation.id)} className="flex flex-wrap items-end gap-2">
           <div className="min-w-56 flex-1">
             <label htmlFor="templateId" className="label">Pilih template</label>
-            <select id="templateId" name="templateId" defaultValue={invitation.templateId} className="input">
+            {/* key: remount after saving, otherwise React's form reset shows the old default */}
+            <select key={invitation.templateId} id="templateId" name="templateId" defaultValue={invitation.templateId} className="input">
               {catalog.map((t) => (
                 <option key={t.id} value={t.id} disabled={!t.active && t.id !== invitation.templateId}>
                   {t.name}{t.active ? "" : " (nonaktif)"}
