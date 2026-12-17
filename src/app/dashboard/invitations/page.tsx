@@ -15,8 +15,8 @@ export default async function InvitationsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Undangan Saya</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div><h1 className="text-2xl font-semibold">Undangan Saya</h1><p className="mt-1 text-sm text-neutral-600">Kelola isi, tamu, dan tampilan undangan.</p></div>
         <Link href="/dashboard/invitations/new" className="btn-primary">
           Buat Undangan
         </Link>
@@ -24,7 +24,7 @@ export default async function InvitationsPage() {
 
       {invitations.length === 0 ? (
         <p className="rounded-lg border border-dashed bg-white p-8 text-center text-neutral-600">
-          Belum ada undangan.
+          Belum ada undangan. Pilih Buat Undangan untuk memulai.
         </p>
       ) : (
         <ul className="divide-y rounded-lg border bg-white">

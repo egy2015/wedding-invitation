@@ -25,11 +25,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <div className="min-h-dvh bg-neutral-50">
       <header className="border-b bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <Link href="/dashboard" className="font-semibold">
             Kelola Tamu
           </Link>
-          <div className="flex items-center gap-3 text-sm">
+          <div className="flex flex-wrap items-center gap-2 text-sm">
             {role && <Link href="/dashboard/invitations" className="btn-secondary">Undangan</Link>}
             {role?.canManageAdmins && <Link href="/dashboard/admins" className="btn-secondary">Admin</Link>}
             <span className="hidden text-neutral-600 sm:inline">{user.email}</span>

@@ -8,6 +8,8 @@
 
 ## Handoff terakhir
 
+- **2026-12-17, codex**: `codex/customer-ui` → `codex/vps-deployment`: tombol dashboard dan isian RSVP lebih mudah digunakan di HP; header dan halaman login diperjelas. Ketujuh tema dan alur tamu tetap ada. Dependensi produksi diperbarui untuk advisory Next.js/ws; audit produksi bersih. Lihat `notes/2026-12-17-codex-ui-pengguna.md`.
+
 - **2026-12-16, claude**: `claude/invitation-templates` → `codex/vps-deployment`. 7 template (tema) yang diatur dari CMS RibuRupa ("Template undangan"). Supabase/Turso dilepas: SQLite lokal + magic link sendiri (email webhook RibuRupa) + file lokal + unggah foto/lagu dari editor. Supabase ternyata sudah hilang (foto/lagu/login produksi rusak), dan foto dipulihkan dari `prototype/assets`, sedangkan **lagu `gaby-afdhal` harus diunggah ulang oleh pemilik**. Typecheck, 28 tes, build image, impor Turso asli (3 undangan, 2 petugas, 6 tamu, 6 RSVP), login end-to-end, ganti template, override CMS, unggah, dan snapshot lulus di laptop server. Lihat DECISIONS #003.
 
 - **2026-11-07, codex**: `codex/vps-deployment`: env Supabase dilengkapi privat, Auth health dan Storage admin read 200, build VPS produksi berhasil. `wedding_invitation_app` sehat (sekitar 102 MiB dari batas 512 MiB). Cloudflare `/login` dan `/gaby-afdhal` 200; `/` dan `/home` 404; dashboard anonim redirect login; gambar, audio, aset statis 200; OG domain baru benar. `riburupa.com` dan Vercel lama tetap 200. Cache build dibersihkan, ruang disk kembali sekitar 3,4 GiB. Login magic link admin/petugas dan Site URL Supabase masih menunggu verifikasi pemilik; custom SMTP belum dikonfirmasi. Data Turso/Storage tidak diubah.

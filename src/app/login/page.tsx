@@ -23,7 +23,7 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-neutral-50 px-4">
       <form action={action} className="w-full max-w-sm space-y-4 rounded-xl border bg-white p-6 shadow-sm">
-        <h1 className="text-xl font-semibold">Masuk</h1>
+        <div><p className="text-sm font-medium text-neutral-500">Undangan RibuRupa</p><h1 className="mt-1 text-xl font-semibold">Masuk untuk mengelola undangan</h1></div>
         {notice && <p role="alert" className="text-sm text-red-700">{notice}</p>}
         <a href="/auth/google" className="btn-primary flex w-full items-center justify-center gap-2">Masuk dengan Google</a>
         <p className="text-center text-xs text-neutral-500">atau lewat link email</p>
