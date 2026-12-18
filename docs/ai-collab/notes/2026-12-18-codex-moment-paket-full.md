@@ -1,0 +1,7 @@
+# Moment pada undangan paket Full
+
+- Admin super atau admin yang berwenang mengelola admin dapat menandai paket Full per undangan; pengatur yang ditugaskan hanya mengelola undangan sesuai cakupannya. Undangan baru dimulai dengan status bukan Full. Link Moment yang sudah ada pada undangan lama tetap dapat digunakan.
+- Halaman Moment membuat dan menautkan acara ke draf, mengatur acara/bingkai/latar/tanggal hapus, moderasi dan unduh foto, serta opsi Google Drive jika layanan mengaktifkannya. Perubahan tautan draf perlu dipublikasikan ulang. Acara dan foto tidak otomatis dihapus saat undangan dihapus; hapus terpisah bila diperlukan.
+- Builder menyimpan desain agar dapat diedit lagi: area foto transparan persegi/oval, teks dan tanggal manual, serta JPG/PNG/WebP. File masukan maksimal 6 MiB per gambar, total desain dan PNG maksimal masing-masing 8 MiB. Gambar dapat ditempatkan di belakang atau di atas area foto. Bingkai lama dan unggah PNG tetap tersedia.
+- API internal Moment memakai kunci terpisah, memisahkan acara dan bingkai berdasarkan UUID undangan, dan memeriksa hak admin serta paket di setiap request aplikasi undangan. API internal harus diblokir dari publik di nginx. Migrasi SQLite bersifat aditif; jangan menetapkan semua undangan lama ke paket Full.
+- Lihat repo handover VPS untuk konfigurasi rahasia, status deployment, pengujian dan rollback. Jangan menaruh kunci, database, atau data pelanggan di Git.

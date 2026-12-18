@@ -2,12 +2,13 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/db";
 import { adminInvitations, invitations } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { isPublicInvitationSlug } from "@/lib/invitation-url";
+import { momentLinkForSave } from "@/lib/moment-access";
 import { templates, type TemplateId } from "@/templates";
 import { contentFromFormData, contentSchema, formatIssues } from "./content";
 import { getOwnedInvitation, invitationTag } from "./queries";
@@ -38,7 +39,7 @@ export async function createInvitationAction(_prev: FormState, formData: FormDat
 
   const [created] = await db
     .insert(invitations)
-    .values({ ownerId: user.id, slug, templateId, templateVersion: templates[templateId].version })
+    .values({ ownerId: user.id, slug, templateId, templateVersion: templates[templateId].version, packageTier: "basic" })
     .returning({ id: invitations.id });
   // An admin limited to selected invitations automatically manages the ones they create.
   if (!user.role.allInvitations) await db.insert(adminInvitations).values({ email: user.email, invitationId: created.id });
@@ -51,12 +52,28 @@ const ARCHIVED = "Undangan sudah diarsipkan (foto & lagu sudah dihapus) dan tida
 export async function saveDraftAction(invitationId: string, _prev: FormState, formData: FormData): Promise<FormState> {
   const invitation = await getOwnedInvitation(invitationId);
   if (invitation.archivedAt) return { ok: false, errors: [ARCHIVED] };
-  const parsed = contentSchema.safeParse(contentFromFormData(formData));
+  const raw = contentFromFormData(formData);
+  const previousLink = invitation.draftContent?.momenUrl ?? invitation.publishedContent?.momenUrl ?? "";
+  const momentLink = momentLinkForSave(invitation.packageTier, previousLink, raw.momenUrl);
+  if (momentLink === null) return { ok: false, errors: ["Moment tersedia untuk paket Full."] };
+  raw.momenUrl = momentLink;
+  const parsed = contentSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, errors: formatIssues(parsed.error) };
 
   await db.update(invitations).set({ draftContent: parsed.data }).where(eq(invitations.id, invitation.id));
   revalidatePath(`/dashboard/invitations/${invitation.id}`, "layout");
   return { ok: true, errors: [] };
+}
+
+export async function changePackageAction(invitationId: string, formData: FormData) {
+  const user = await requireAdmin();
+  if (!user.role.isSuper && !user.role.canManageAdmins) notFound();
+  const invitation = await getOwnedInvitation(invitationId);
+  if (invitation.archivedAt) return;
+  const parsed = z.enum(["basic", "full"]).safeParse(formData.get("packageTier"));
+  if (!parsed.success) return;
+  await db.update(invitations).set({ packageTier: parsed.data }).where(eq(invitations.id, invitation.id));
+  revalidatePath(`/dashboard/invitations/${invitation.id}`, "layout");
 }
 
 export async function publishAction(invitationId: string) {

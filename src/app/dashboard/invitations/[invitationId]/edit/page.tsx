@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import {
   changeTemplateAction,
+  changePackageAction,
   deleteInvitationAction,
   publishAction,
   saveDraftAction,
@@ -10,11 +11,14 @@ import {
 import { TIMEZONES } from "@/features/invitations/content";
 import { getOwnedInvitation } from "@/features/invitations/queries";
 import { getTemplateCatalog } from "@/lib/template-catalog";
+import { canEditMomentLink } from "@/lib/moment-access";
+import { requireAdmin } from "@/lib/auth";
 import { ContentForm } from "./ContentForm";
 
 export default async function EditInvitationPage({ params }: { params: Promise<{ invitationId: string }> }) {
   const { invitationId } = await params;
   const invitation = await getOwnedInvitation(invitationId);
+  const user = await requireAdmin();
   const catalog = await getTemplateCatalog();
   if (invitation.archivedAt) {
     return (
@@ -99,10 +103,33 @@ export default async function EditInvitationPage({ params }: { params: Promise<{
         </div>
       </section>
 
+      <section className="space-y-3 rounded-lg border bg-white p-4">
+        <h2 className="font-semibold">Paket undangan</h2>
+        <p className="text-sm text-neutral-600">Admin menentukan paket setelah pembelian. Moment tersedia pada paket Full.</p>
+        {(user.role.isSuper || user.role.canManageAdmins) ? <form action={changePackageAction.bind(null, invitation.id)} className="flex flex-wrap items-end gap-2">
+          <div className="min-w-56 flex-1">
+            <label htmlFor="packageTier" className="label">Paket</label>
+            <select key={invitation.packageTier ?? "legacy"} id="packageTier" name="packageTier" defaultValue={invitation.packageTier ?? ""} className="input" required>
+              <option value="" disabled>Belum ditentukan</option>
+              <option value="basic">Bukan paket Full</option>
+              <option value="full">Full</option>
+            </select>
+          </div>
+          <button type="submit" className="btn-secondary">Simpan paket</button>
+        </form> : <p className="text-sm">{invitation.packageTier === "full" ? "Paket Full" : "Paket belum Full"}</p>}
+      </section>
+
+      {invitation.packageTier === "full" && <section className="space-y-2 rounded-lg border bg-white p-4">
+        <h2 className="font-semibold">Moment</h2>
+        <p className="text-sm text-neutral-600">Buat acara, atur bingkai, dan kelola foto tamu untuk undangan ini.</p>
+        <Link href={`/dashboard/invitations/${invitation.id}/moment`} className="btn-secondary">Atur Moment</Link>
+      </section>}
+
       <ContentForm
         invitationId={invitation.id}
         initial={invitation.draftContent}
         timezones={TIMEZONES}
+        canEditMoment={canEditMomentLink(invitation.packageTier, invitation.draftContent?.momenUrl ?? invitation.publishedContent?.momenUrl ?? "")}
         action={saveDraftAction.bind(null, invitation.id)}
       />
 

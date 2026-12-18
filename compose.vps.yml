@@ -14,11 +14,14 @@ services:
     memswap_limit: 1024m
     env_file:
       - ${WEDDING_ENV_FILE:-.env.production.local}
+      - path: ${MOMEN_INVITATION_ENV_FILE:-../infra/momen-invitation.env}
+        required: false
     environment:
       NODE_ENV: production
       HOSTNAME: 0.0.0.0
       PORT: "3000"
       CMS_URL: http://riburupa_cms_app:3000
+      MOMEN_INTERNAL_URL: http://momen_app:3000
       EMAIL_WEBHOOK_URL: http://email_webhook:8080/send
     volumes:
       - ./data:/app/data

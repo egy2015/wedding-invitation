@@ -4,7 +4,7 @@
 
 | Agen | Branch | Tugas | File yang disentuh |
 |---|---|---|---|
-| — | — | VPS live; login email dan Site URL Supabase menunggu verifikasi pemilik | — |
+| codex | codex/invitation-moment-full | Paket Full dan Moment per undangan, termasuk builder bingkai | `src/db/schema.ts`, `drizzle/sqlite/`, `src/features/invitations/`, `src/app/dashboard/invitations/[invitationId]/`, `src/lib/`, `compose.vps.yml` |
 
 ## Handoff terakhir
 

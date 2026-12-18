@@ -15,6 +15,7 @@ export const invitations = sqliteTable("invitations", {
   ownerId: text("owner_id").notNull(),
   templateId: text("template_id").notNull(),
   templateVersion: integer("template_version").notNull(),
+  packageTier: text("package_tier", { enum: ["basic", "full"] }),
   slug: text("slug").notNull().unique(),
   status: text("status", { enum: ["draft", "published", "unpublished"] }).notNull().default("draft"),
   draftContent: text("draft_content", { mode: "json" }).$type<InvitationContent>(),

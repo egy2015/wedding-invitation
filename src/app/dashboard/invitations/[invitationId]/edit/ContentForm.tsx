@@ -11,6 +11,7 @@ type Props = {
   invitationId: string;
   initial: InvitationContent | null;
   timezones: readonly string[];
+  canEditMoment: boolean;
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
 };
 
@@ -90,7 +91,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-export function ContentForm({ invitationId, initial, timezones, action }: Props) {
+export function ContentForm({ invitationId, initial, timezones, canEditMoment, action }: Props) {
   const [state, formAction] = useActionState(action, { ok: false, errors: [] });
   const [pending, startTransition] = useTransition();
   const [uploading, startUpload] = useTransition();
@@ -250,9 +251,9 @@ export function ContentForm({ invitationId, initial, timezones, action }: Props)
         {galleryError && <p role="alert" className="text-sm text-red-700">{galleryError}</p>}
       </Section>
 
-      <Section title="Moment (opsional)">
+      {canEditMoment && <Section title="Moment (opsional)">
         <Field name="momenUrl" label="Link Moment" type="url" defaultValue={initial?.momenUrl} hint="Contoh: https://moment.riburupa.com/gaby-afdhal. Buat acaranya di CMS RibuRupa → Moment. Kosongkan bila tidak dipakai." />
-      </Section>
+      </Section>}
 
       <Section title="Tanda Kasih">
         <label htmlFor="gifts" className="label">
