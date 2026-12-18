@@ -4,9 +4,11 @@
 
 | Agen | Branch | Tugas | File yang disentuh |
 |---|---|---|---|
-| codex | codex/invitation-moment-full | Paket Full dan Moment per undangan, termasuk builder bingkai | `src/db/schema.ts`, `drizzle/sqlite/`, `src/features/invitations/`, `src/app/dashboard/invitations/[invitationId]/`, `src/lib/`, `compose.vps.yml` |
+| — | — | Tidak ada pekerjaan yang diklaim | — |
 
 ## Handoff terakhir
+
+- **2026-12-18, codex**: Moment paket Full aktif di laptop. Pengatur berwenang mengaktifkan Full per undangan; admin terikat hanya mengakses Moment undangannya. Builder menyimpan desain, lubang transparan, teks/tanggal dan gambar; link lama tetap ada. Tes 35 unit, 5 Moment, migrasi salinan DB, browser dan container terisolasi lulus. Lihat `notes/2026-12-18-codex-moment-paket-full.md` dan repo handover VPS.
 
 - **2026-12-17, codex**: `codex/customer-ui` → `codex/vps-deployment`: tombol dashboard dan isian RSVP lebih mudah digunakan di HP; header dan halaman login diperjelas. Ketujuh tema dan alur tamu tetap ada. Dependensi produksi diperbarui untuk advisory Next.js/ws; audit produksi bersih. Lihat `notes/2026-12-17-codex-ui-pengguna.md`.
 
